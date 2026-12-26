@@ -130,12 +130,13 @@ This project adds original, free-first equivalents while preserving existing fun
 - Twelve original Bible story study guides with local chapter references and discussion prompts.
 - Fifteen Bible character profiles based on the existing local chapter corpus.
 - Fifty curated verse references across topical collections, linked to local chapters without duplicating the Bible text.
+- A searchable Bible Questions & Answers page with 18 original Hindi answers, FAQ structured data and local chapter links.
 - Fifteen original Scripture-inspired reflection prompts, clearly distinguished from verbatim Bible quotations.
 - A seven-day Daily Bread devotional sequence; the existing daily verse/reflection/fact/quiz page is preserved.
 - Separate directories for public audio sermons/podcasts, Hindi radio and YouTube resources. Existing Hindi audio/radio/video discovery in the Media Center remains intact.
 
 No BibleVani sermon text, outline, story prose, images, audio, video, podcast recording, logo or site code was copied or re-hosted. External media links remain with their original providers and terms. Existing Bible text, the earlier Hindi Bible Study Center, local Prayer Journal/Reflection, offline reader and other study tools remain additive and unchanged.
 
-This release adds 43 static pages. The full site build validates 1,380 HTML pages, 1,379 sitemap URLs and 59 Study Center index pages (16 previously published plus 43 new pages). The existing 1,189 Bible chapter links continue to be validated. The offline ZIP validator requires the new resource pages and checks archive integrity.
+This release adds 44 static pages. The full site build validates 1,381 HTML pages, 1,380 sitemap URLs and 60 Study Center index pages (16 previously published plus 44 new pages). The existing 1,189 Bible chapter links continue to be validated. The offline ZIP validator requires the new resource pages and checks archive integrity.
 
 This content and navigation expansion can improve crawl discovery and provide more useful study resources, but it does not guarantee Google ranking, indexing or traffic. Search Console indexing and performance measurements still require authorized access to the correct `hindi-bible.pages.dev` property.
