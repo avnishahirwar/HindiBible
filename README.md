@@ -13,8 +13,14 @@
 - 66 पुस्तकें — 39 पुराना नियम और 27 नया नियम
 - 1,189 अध्याय और 31,102 पद
 - हिंदी में पुस्तक/अध्याय नेविगेशन और पूरी बाइबिल में खोज
-- बुकमार्क और पिछला पढ़ा अध्याय
+- 18 विषयवार अध्ययन पृष्ठ, phrase/wildcard खोज और testament/book filters
+- 7-दिन की तीन पठन योजनाएँ और पूरी बाइबिल के लिए 365-दिन की योजना (1,189 अध्याय)
+- दैनिक वचन, मनन, बाइबिल तथ्य और छोटी प्रश्नोत्तरी; वचन कॉपी/शेयर
+- 23 शब्दों का हिंदी बाइबिल शब्दकोश, संदर्भ सहित
+- ब्राउज़र की उपलब्ध हिंदी आवाज़ से पढ़कर सुनना; यह रिकॉर्डेड ऑडियो स्ट्रीम नहीं है
+- बुकमार्क और पिछला पढ़ा अध्याय ब्राउज़र में स्थानीय रूप से सहेजना
 - फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
+- PWA/offline fallback और अपडेट किया गया offline ZIP
 - मोबाइल-अनुकूल स्थिर HTML वेबसाइट
 
 ## तकनीकी व्यवस्था
@@ -27,6 +33,7 @@
 - Build: `hindi-bible-site.zip` extract करके `dist/` में प्रकाशित करना
 - Build के दौरान HTML canonical URLs, Open Graph URLs और sitemap को live domain पर सेट किया जाता है।
 - किसी भी नए GitHub commit पर Cloudflare Pages production deployment अपने आप चलता है।
+- Build में `add-reading-plans.py`, `add-sajeeva-features.lzma.b64` और `apply-footer.py` क्रम से चलाए जाते हैं।
 
 ## पाठ स्रोत और श्रेय
 
@@ -39,16 +46,18 @@
 
 ## Build-time quality checks
 
-Cloudflare Pages build अब `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है और production publish से पहले जाँचता है कि homepage, robots.txt, sitemap.xml तथा sitemap के सभी 1,256 URLs मौजूद हैं।
-
+Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,310 HTML files, और sitemap के 1,309 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
 
 ## Website footer
 
-The Cloudflare Pages build uses a neutral, site-owned footer across all 1,256 HTML pages. It describes the reading experience and browser-local bookmarks without displaying external-site promotional links. The Bible text itself is not edited by this footer step. The transformation is implemented and validated by `apply-footer.py`.
+The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pages. It describes the reading experience and browser-local bookmarks without displaying external-site promotional links. The Bible text itself is not edited by this footer step. The transformation is implemented and validated by `apply-footer.py`.
 
+## Reading plans and study tools
 
-## Reading plans
-
-`add-reading-plans.py` adds three original Hindi reading plans (21 daily readings total) and appends their index and detail pages to the sitemap during the Cloudflare Pages build. It does not alter the Bible text.
+- `add-reading-plans.py` adds three original Hindi 7-day reading plans (21 daily readings total).
+- `add-sajeeva-features.lzma.b64` generates Daily Highlights, the 365-day plan, 23 Hindi dictionary terms and detail pages, homepage links, refreshed offline ZIP and sitemap entries.
+- These are original study aids; the existing Bible verse corpus is not edited.
+- This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
+- Recorded audio, radio, music, podcasts and AI-generated theological answers are not included in this release; browser-native text-to-speech is the listening aid.
 
 <!-- Reading plan build validation update -->
