@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urljoin, urlunparse
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 page = root / "daily" / "index.html"
@@ -312,18 +313,81 @@ if llms.exists():
         llms_text = llms_text.replace(old_line, new_line)
     llms.write_text(llms_text, encoding="utf-8")
 
-# Build-time quality gate for canonical internal destinations.
-bad_internal_index_links = []
+# Normalize internal destinations relative to each source page.
+def normalize_internal_href(match, base_url):
+    raw = match.group(2)
+    parsed = urlparse(raw)
+    if parsed.scheme or parsed.netloc:
+        if parsed.netloc.lower() not in ("", "hindi-bible.pages.dev"):
+            return match.group(0)
+    if not parsed.path:
+        return match.group(0)
+
+    resolved = urlparse(urljoin(base_url, raw))
+    if resolved.netloc.lower() != "hindi-bible.pages.dev":
+        return match.group(0)
+
+    new_path = parsed.path
+    if resolved.path.endswith("/index.html"):
+        if new_path.endswith("/index.html"):
+            new_path = new_path[:-len("index.html")]
+        elif new_path == "index.html":
+            new_path = "./"
+        else:
+            return match.group(0)
+    elif re.fullmatch(r"/bible/\d{2}/\d+\.html", resolved.path):
+        if not new_path.endswith(".html"):
+            return match.group(0)
+        new_path = new_path[:-5]
+    else:
+        return match.group(0)
+
+    normalized = urlunparse(parsed._replace(path=new_path))
+    return match.group(1) + normalized + match.group(3)
+
+normalized_href_count = 0
 for html_path in sorted(root.rglob("*.html")):
     source = html_path.read_text(encoding="utf-8")
-    for match in re.finditer(r"""href=["']((?:https://hindi-bible\.pages\.dev)?/[^"']*/index\.html(?:[?#][^"']*)?)["']""", source, flags=re.I):
-        bad_internal_index_links.append(str(html_path) + " -> " + match.group(1))
-        if len(bad_internal_index_links) >= 5:
-            break
-    if len(bad_internal_index_links) >= 5:
+    relative_page = html_path.relative_to(root).as_posix()
+    page_directory = relative_page.rsplit("/", 1)[0] if "/" in relative_page else ""
+    base_url = BASE + "/" + (page_directory + "/" if page_directory else "")
+    pattern = re.compile(r"""(href=["'])([^"']+)(["'])""", flags=re.I)
+    def replace_href(match):
+        nonlocal_count[0] += 0
+        return normalize_internal_href(match, base_url)
+    nonlocal_count = [0]
+    def counted_replace(match):
+        result = normalize_internal_href(match, base_url)
+        if result != match.group(0):
+            nonlocal_count[0] += 1
+        return result
+    updated_source = pattern.sub(counted_replace, source)
+    if updated_source != source:
+        html_path.write_text(updated_source, encoding="utf-8")
+        normalized_href_count += nonlocal_count[0]
+
+# Fail the build if any internal href still resolves to an index.html alias
+# or a chapter URL that redirects from .html to the clean URL.
+bad_internal_routes = []
+for html_path in sorted(root.rglob("*.html")):
+    source = html_path.read_text(encoding="utf-8")
+    relative_page = html_path.relative_to(root).as_posix()
+    page_directory = relative_page.rsplit("/", 1)[0] if "/" in relative_page else ""
+    base_url = BASE + "/" + (page_directory + "/" if page_directory else "")
+    for match in re.finditer(r"""href=["']([^"']+)["']""", source, flags=re.I):
+        target = urlparse(urljoin(base_url, match.group(1)))
+        if target.netloc.lower() == "hindi-bible.pages.dev" and (
+            target.path.endswith("/index.html")
+            or re.fullmatch(r"/bible/\d{2}/\d+\.html", target.path)
+        ):
+            bad_internal_routes.append(str(html_path) + " -> " + match.group(1))
+            if len(bad_internal_routes) >= 10:
+                break
+    if len(bad_internal_routes) >= 10:
         break
-if bad_internal_index_links:
-    raise SystemExit("Internal index.html redirect links remain: " + "; ".join(bad_internal_index_links))
+if bad_internal_routes:
+    raise SystemExit("Internal redirect links remain: " + "; ".join(bad_internal_routes))
+print("Canonical internal route cleanup verified: " + str(normalized_href_count) + " hrefs normalized; no index.html or .html chapter redirect targets remain.")
 
 for code in BOOK_STUDY_GUIDES:
     page = root / "bible" / code / "index.html"
