@@ -224,7 +224,21 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
 .uecf-verse-action-dialog {width:min(94vw,440px);max-width:440px;margin:auto;border:1px solid var(--pref-line);border-radius:17px;padding:18px;background:var(--pref-card);color:var(--pref-ink);}
 .uecf-verse-action-dialog::backdrop {background:rgba(10,18,30,.55);}
 .uecf-verse-action-dialog button {width:100%;margin-top:8px;min-height:43px;border-radius:9px;border:1px solid var(--pref-line);background:var(--pref-bg);color:var(--pref-ink);font:inherit;cursor:pointer;}
+
 .uecf-verse-action-dialog p {line-height:1.7;max-height:32vh;overflow:auto;color:var(--pref-ink);}
+.uecf-verse-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uecf-verse-actions button{margin:0}
+.uecf-note-label{display:grid;gap:6px;grid-column:1/-1;font-weight:650}
+.uecf-note-label textarea{width:100%;min-height:82px;padding:9px;border:1px solid var(--pref-line);border-radius:9px;background:var(--pref-bg);color:var(--pref-ink);font:inherit}
+.verse.user-verse-highlight{background:#fff0b3!important;border-radius:8px}
+.user-note-indicator{display:inline-block;margin:3px 6px;padding:1px 7px;border-radius:999px;background:#dceafe;color:#173c70;font-size:.75rem}
+.uecf-verse-backup{margin-top:12px;border:1px solid var(--pref-line);border-radius:12px;padding:12px;background:var(--pref-card);color:var(--pref-ink)}
+.uecf-verse-backup summary{cursor:pointer;font-weight:700}
+.uecf-backup-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.uecf-backup-actions button,.uecf-backup-actions label{padding:8px 11px;border:1px solid var(--pref-line);border-radius:9px;background:var(--pref-bg);color:var(--pref-ink);font:inherit}
+.uecf-backup-actions input{display:block;max-width:100%;margin-top:6px}
+@media(max-width:520px){.uecf-verse-actions{grid-template-columns:1fr}.uecf-backup-actions{display:grid}}
+
 @media(max-width:640px) {
  .uecf-reader-matches {grid-template-columns:1fr;}
  .uecf-reader-dialog-inner {padding:15px;}
@@ -385,7 +399,7 @@ function addVerseActionSheet(){
  var list=document.querySelector(".verse-list");
  if(!list||document.getElementById("verseActionDialog"))return;
  var dialog=document.createElement("dialog");dialog.id="verseActionDialog";dialog.className="uecf-verse-action-dialog";
- dialog.innerHTML='<h2 id="verseActionReference">बाइबिल पद</h2><p id="verseActionText"></p><button type="button" data-copy-action="plain">पद कॉपी करें</button><button type="button" data-copy-action="ref">पद और संदर्भ कॉपी करें</button><button type="button" data-share-action>साझा करें</button><button type="button" data-close-verse>बंद करें</button><p class="uecf-settings-status" id="verseActionStatus" role="status" aria-live="polite"></p>';
+ dialog.innerHTML='<h2 id="verseActionReference">बाइबिल पद</h2><p id="verseActionText"></p><div class="uecf-verse-actions"><button type="button" data-copy-action="plain">पद कॉपी करें</button><button type="button" data-copy-action="ref">पद और संदर्भ कॉपी करें</button><button type="button" data-share-action>साझा करें</button><button type="button" data-verse-highlight>इस पद को हाईलाइट करें</button><label class="uecf-note-label">निजी नोट<textarea id="versePrivateNote" rows="3" placeholder="इस पद पर अपना निजी मनन लिखें…"></textarea></label><button type="button" data-verse-note-save>नोट सहेजें</button><button type="button" data-close-verse>बंद करें</button></div><p class="uecf-settings-status" id="verseActionStatus" role="status" aria-live="polite"></p>';
  document.body.append(dialog);
  var selected=null;
  function close(){dialog.close();selected=null;}
@@ -397,10 +411,12 @@ function addVerseActionSheet(){
   var text=row.querySelector(".verse-text")?.textContent.trim()||"";
   var bookName=document.querySelector(".book-name")?.textContent?.trim()||getBook(document.body.dataset.readerBook)?.name||"बाइबिल";
   var chapterNumber=Number(document.body.dataset.readerChapter)||Number((document.querySelector(".reader-title h1")?.textContent||"").match(/\\d+/)?.[0])||1;
-  selected={reference:bookName+" "+chapterNumber+":"+number,text:text,verseId:row.id||("v"+number)};
+  selected={reference:bookName+" "+chapterNumber+":"+number,text:text,verseId:row.id||("v"+number),key:(code||"")+"/"+chapterNumber+"/"+number};
   dialog.querySelector("#verseActionReference").textContent=selected.reference;
   dialog.querySelector("#verseActionText").textContent=text;
   dialog.querySelector("#verseActionStatus").textContent="";
+  dialog.querySelector("#versePrivateNote").value=readVerseData().notes[selected.key]||"";
+  dialog.querySelector("[data-verse-highlight]").textContent=readVerseData().highlights[selected.key]?"हाईलाइट हटाएँ":"इस पद को हाईलाइट करें";
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
  });
  dialog.querySelectorAll("[data-copy-action]").forEach(function(btn){btn.addEventListener("click",async function(){
@@ -413,6 +429,53 @@ function addVerseActionSheet(){
   if(navigator.share){try{await navigator.share(data);dialog.querySelector("#verseActionStatus").textContent="साझा करने का पैनल खुला।";}catch(e){if(e.name!=="AbortError")dialog.querySelector("#verseActionStatus").textContent="साझा करना उपलब्ध नहीं है।";}}
   else{try{await navigator.clipboard.writeText(data.text+"\n"+data.url);dialog.querySelector("#verseActionStatus").textContent="साझा करने के लिए पाठ कॉपी हो गया।";}catch(e){dialog.querySelector("#verseActionStatus").textContent="इस ब्राउज़र में share उपलब्ध नहीं है।";}}
  });
+ dialog.querySelector("[data-verse-highlight]").addEventListener("click",function(){
+  if(!selected)return;var data=readVerseData();if(data.highlights[selected.key])delete data.highlights[selected.key];else data.highlights[selected.key]="#fff0b3";writeVerseData(data);applyVerseHighlights();dialog.querySelector("[data-verse-highlight]").textContent=data.highlights[selected.key]?"हाईलाइट हटाएँ":"इस पद को हाईलाइट करें";dialog.querySelector("#verseActionStatus").textContent="आपका हाईलाइट इसी डिवाइस में सहेजा गया।";
+ });
+ dialog.querySelector("[data-verse-note-save]").addEventListener("click",function(){
+  if(!selected)return;var data=readVerseData(),value=dialog.querySelector("#versePrivateNote").value.trim();if(value)data.notes[selected.key]=value;else delete data.notes[selected.key];writeVerseData(data);dialog.querySelector("#verseActionStatus").textContent=value?"निजी नोट इसी डिवाइस में सहेजा गया।":"नोट हटा दिया गया।";
+ });
+}
+function readVerseData(){
+ try{var value=JSON.parse(localStorage.getItem("hindiBibleVerseDataV1")||"{}");return {highlights:value.highlights&&typeof value.highlights==="object"?value.highlights:{},notes:value.notes&&typeof value.notes==="object"?value.notes:{},bookmarks:Array.isArray(value.bookmarks)?value.bookmarks:[]};}catch(e){return {highlights:{},notes:{},bookmarks:[]};}
+}
+function writeVerseData(data){try{localStorage.setItem("hindiBibleVerseDataV1",JSON.stringify(data));}catch(e){}}
+function applyVerseHighlights(){
+ var data=readVerseData(),code=document.body.dataset.readerBook,chapter=document.body.dataset.readerChapter;
+ document.querySelectorAll(".verse-list .verse").forEach(function(row){
+  var n=row.querySelector(".verse-number")?.textContent.trim()||row.id.replace("v","");
+  var key=code+"/"+chapter+"/"+n;
+  row.classList.toggle("user-verse-highlight",!!data.highlights[key]);
+  var old=row.querySelector(".user-note-indicator");if(old)old.remove();
+  if(data.notes[key]){var badge=document.createElement("span");badge.className="user-note-indicator";badge.textContent="नोट";badge.title="इस पद पर आपका निजी नोट है";row.append(badge);}
+ });
+}
+function addVerseBackup(){
+ if(document.getElementById("verseBackupPanel"))return;
+ var tools=document.querySelector(".reader-tools");if(!tools)return;
+ var box=document.createElement("details");box.id="verseBackupPanel";box.className="uecf-verse-backup";
+ box.innerHTML='<summary>मेरे पद-नोट, हाईलाइट और बुकमार्क</summary><p>ये जानकारी केवल इसी ब्राउज़र/डिवाइस में रहती है। दूसरे डिवाइस पर ले जाने के लिए बैकअप डाउनलोड करें।</p><div class="uecf-backup-actions"><button type="button" data-verse-backup-export>बैकअप डाउनलोड</button><label>बैकअप वापस लाएँ <input type="file" accept="application/json,.json" data-verse-backup-import></label></div><p class="uecf-settings-status" data-verse-backup-status role="status" aria-live="polite"></p>';
+ tools.append(box);
+ box.querySelector("[data-verse-backup-export]").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify({format:"hindi-bible-reader-backup-v1",createdAt:new Date().toISOString(),data:readVerseData()},null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hindi-bible-reader-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);box.querySelector("[data-verse-backup-status]").textContent="बैकअप डाउनलोड किया गया।";
+ });
+ box.querySelector("[data-verse-backup-import]").addEventListener("change",function(e){
+  var file=e.target.files&&e.target.files[0];if(!file)return;var reader=new FileReader();
+  reader.onload=function(){try{var payload=JSON.parse(reader.result);if(payload.format!=="hindi-bible-reader-backup-v1"||!payload.data)throw new Error("गलत बैकअप फ़ाइल");var incoming=payload.data;if(!incoming.highlights||!incoming.notes)throw new Error("बैकअप संरचना अधूरी है");var current=readVerseData();writeVerseData({highlights:{...current.highlights,...incoming.highlights},notes:{...current.notes,...incoming.notes},bookmarks:[...new Set([...current.bookmarks,...(incoming.bookmarks||[])])]});applyVerseHighlights();box.querySelector("[data-verse-backup-status]").textContent="बैकअप सफलतापूर्वक मिलाया गया।";}catch(err){box.querySelector("[data-verse-backup-status]").textContent="बैकअप नहीं खुला: "+err.message;}};
+  reader.readAsText(file);e.target.value="";
+ });
+}
+function addMobileSwipe(){
+ var list=document.querySelector(".verse-list");if(!list)return;var startX=0,startY=0;
+ list.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
+ list.addEventListener("touchend",function(e){if(!startX)return;var dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;startX=0;if(Math.abs(dx)<90||Math.abs(dx)<Math.abs(dy)*1.4)return;var links=[...document.querySelectorAll(".chapter-nav a")],next=links.find(a=>/अगला अध्याय/.test(a.textContent)),prev=links.find(a=>/पिछला अध्याय/.test(a.textContent));var target=dx<0?next:prev;if(target&&target.href)location.href=target.href;},{passive:true});
+}
+function addParallelReaderLink(){
+ var nav=document.querySelector(".chapter-nav");if(!nav||nav.querySelector("[data-parallel-irv]"))return;
+ var code=document.body.dataset.readerBook,chapter=Number(document.body.dataset.readerChapter);var book=getBook(code);if(!book||!chapter)return;
+ var ref="https://media.ipsapps.org/hin/osa/bible/oa/hin-"+String(Number(code)).padStart(2,"0")+"-"+book.abbr.toUpperCase()+"-"+String(chapter).padStart(3,"0")+".html";
+ var a=document.createElement("a");a.href=ref;a.target="_blank";a.rel="noopener noreferrer";a.dataset.parallelIrv="";a.className="uecf-reader-jump-link";a.textContent="IRV ऑडियो / समानांतर पाठ ↗";a.setAttribute("aria-label","अलग टैब में Indian Revised Version ऑडियो और पाठ खोलें");nav.append(a);
 }
 function addKeyboardNavigation(){
  document.addEventListener("keydown",function(e){
@@ -475,7 +538,7 @@ function enhanceBooksDirectory(){
  update();
 }
 function init(){
- applyPrefs();ensureSettings();addChapterNavigation();addSearchScopes();addVerseActionSheet();addKeyboardNavigation();addReaderFavoritesOnQuick();enhanceBooksDirectory();
+ applyPrefs();ensureSettings();addChapterNavigation();addSearchScopes();addVerseActionSheet();addKeyboardNavigation();addReaderFavoritesOnQuick();enhanceBooksDirectory();addVerseBackup();applyVerseHighlights();addMobileSwipe();addParallelReaderLink();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
@@ -783,6 +846,6 @@ def main():
         raise SystemExit("Bible search index missing; cannot support scoped search.")
     if not (ROOT / "data" / "books.json").exists():
         raise SystemExit("Book catalogue missing.")
-    print("UECF-inspired Hindi Bible reader enhancements generated: four themes, persistent width/spacing/density, keyboard shortcuts, first/previous/next/last chapter navigation, chapter picker, verse action sheet, scoped Bible search, English/Romanized book lookup and local book favorites; 66-book metadata and all 1,189 chapter pages validated without changing Bible text.")
+    print("UECF-inspired Hindi Bible reader enhancements generated: four themes, persistent width/spacing/density, keyboard shortcuts, first/previous/next/last chapter navigation, chapter picker, verse action sheet with local notes/highlights, JSON backup/restore, mobile swipe chapter navigation, external IRV audio/parallel reader link, scoped Bible search, English/Romanized book lookup and local book favorites; 66-book metadata and all 1,189 chapter pages validated without changing Bible text.")
 
 main()
