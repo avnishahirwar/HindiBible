@@ -697,8 +697,9 @@ def validate():
     except ET.ParseError as exc:
         raise SystemExit("sitemap.xml is not valid XML: " + str(exc))
     local_name = lambda tag: tag.rsplit("}", 1)[-1]
-    if local_name(xml_root.tag) != "urlset":
-        raise SystemExit("sitemap.xml root must be a urlset.")
+    expected_root = "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+    if xml_root.tag != expected_root:
+        raise SystemExit("sitemap.xml must use the official sitemaps.org namespace on its urlset root.")
     url_nodes = [node for node in xml_root if local_name(node.tag) == "url"]
     sitemap_locs = []
     for node in url_nodes:
