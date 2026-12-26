@@ -232,7 +232,7 @@ out.write_text(apps_html, encoding="utf-8")
 # Give homepage visitors a clear contribution entry point without adding another HTML page.
 homepage = root / "index.html"
 homepage_text = homepage.read_text(encoding="utf-8")
-if 'href="/about/#donate"' not in homepage_text:
+if 'class="section donation-home-cta"' not in homepage_text:
     cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/about/#donate">दान और सहयोग के बारे में जानें →</a></section>'
     marker = '<section class="section site-policy-links">'
     if marker in homepage_text:
