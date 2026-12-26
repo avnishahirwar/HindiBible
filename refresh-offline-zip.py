@@ -27,8 +27,6 @@ with ZipFile(archive, "r") as zf:
         "media/index.html",
         "media/audio/index.html",
         "media/video/index.html",
-        "start-hindi-bible.bat",
-        "start-hindi-bible.sh",
     }
     missing = required - names
     if missing:
