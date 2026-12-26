@@ -513,7 +513,7 @@ def add_book_favorites(html):
             header = header.replace('data-search="' + search + '"', 'data-code="' + code + '" data-search="' + alias_attr + '"')
         if 'class="book-title"' not in body:
             body = re.sub(
-                r'(<div class="book-heading">)\\s*(<h2>[^<]*</h2>)',
+                r'(<div class="book-heading">)\s*(<h2>[^<]*</h2>)',
                 lambda m: m.group(1) + '<div class="book-title">' + m.group(2) +
                     '<small class="book-en" lang="en">' + escape(item["nameEn"]) + '</small></div>',
                 body,
