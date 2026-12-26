@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Provide crawlable first-render content for the dynamic daily study page."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
@@ -45,6 +46,18 @@ for html_path in sorted(root.rglob("*.html")):
     before = source
     source = source.replace('href="https://hindi-bible.pages.dev/index.html"', 'href="https://hindi-bible.pages.dev/"')
     source = source.replace('href="/index.html"', 'href="/"')
+    source = re.sub(
+        r'((?:href|content)=["\'])(https://hindi-bible\\.pages\\.dev)?(/bible/\\d{2}/\\d+)\\.html([?#][^"\']*)?(["\'])',
+        r'\\1\\2\\3\\4\\5',
+        source,
+        flags=re.I
+    )
+    source = re.sub(
+        r'((?:href|content)=["\'])(https://hindi-bible\\.pages\\.dev)?(/bible/\\d{2})/index\\.html(["\'])',
+        r'\\1\\2\\3/\\4',
+        source,
+        flags=re.I
+    )
     if source != before:
         homepage_links_fixed += 1
     if 'property="og:image"' not in source:
@@ -65,6 +78,15 @@ if html_count < 1300:
 redirects = root / "_redirects"
 redirect_rules = "/index.html / 301\n"
 redirects.write_text(redirect_rules, encoding="utf-8")
+sitemap = root / "sitemap.xml"
+if sitemap.exists():
+    sitemap_text = sitemap.read_text(encoding="utf-8")
+    sitemap_text = re.sub(
+        r'(<loc>https://hindi-bible\\.pages\\.dev/bible/\\d{2}/\\d+)\\.html(</loc>)',
+        r'\\1\\2',
+        sitemap_text
+    )
+    sitemap.write_text(sitemap_text, encoding="utf-8")
 asset = root / "assets" / "hindi-bible-social.svg"
 if not asset.exists() or asset.stat().st_size < 300:
     raise SystemExit("Site-owned Open Graph image missing or too small.")
