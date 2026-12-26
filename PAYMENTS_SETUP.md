@@ -13,7 +13,7 @@ The current proposed amounts in the preview UI are:
 
 These amounts are proposals and must be confirmed by the site owner before Live Mode. The API creates a Razorpay plan for the selected fixed plan key when it is first used, then stores the resulting plan ID in D1. The browser cannot set an arbitrary amount or send a Razorpay plan ID.
 
-Each subscription is created with a maximum of 120 billing cycles. That is 10 years for a monthly plan and 120 years for a yearly plan. Confirm the cycle cap before production activation.
+Each subscription is capped at ten years: 120 billing cycles for monthly plans and 10 billing cycles for yearly plans. Confirm the cycle cap before production activation.
 
 ## Endpoints and data
 
