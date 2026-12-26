@@ -175,9 +175,9 @@ The public [UECF Hindi Bible reader](https://www.uecf.net/hindibible/) provides 
 - Book and chapter scoped search, reusing the existing local search index.
 - English and Romanized book-name aliases alongside Hindi names and numeric book codes.
 - Browser-local favorite-book controls and Old/New Testament/Favorites filters in the Books directory and Quick Reader.
-- A tap/click verse action sheet to copy a verse, copy its reference, share it, add a private browser-local note or highlight the verse. Notes and highlights can be exported/imported as a JSON backup; a mobile swipe gesture navigates between chapters. Each chapter also links to the matching Free Bibles India Indian Revised Version (IRV) audio/parallel reader in a new tab.
+- A tap/click verse action sheet to copy a verse, copy its reference, share it, add a private browser-local note or highlight the verse. Notes and highlights can be exported/imported as a JSON backup; a mobile swipe gesture navigates between chapters. The chapter reader remains on this site's local Hindi Bible text; no external parallel-reader link is rendered.
 
-Preferences, favorite-book selections, verse notes and highlights stay in browser localStorage; no account or server profile was added. JSON backups are user-initiated and remain on the user's device until they choose to download or restore them. The new reader layer does not copy UECF or Free Bibles India's markup, CSS, scripts, fonts, logos, Bible text or media. The IRV chapter/audio link opens the original external reader; this project still publishes one local Hindi Bible text corpus, and does not merge IRV text into the local corpus.
+Preferences, favorite-book selections, verse notes and highlights stay in browser localStorage; no account or server profile was added. JSON backups are user-initiated and remain on the user's device until they choose to download or restore them. The new reader layer does not copy UECF or Free Bibles India's markup, CSS, scripts, fonts, logos, Bible text or media. No external Bible reader, audio stream or third-party promotional page is rendered in the reader.
 
 These UI improvements are intended to improve reading usability and return visits. They do not guarantee Google ranking, indexing or traffic. Search Console submission and measured search performance remain separate verification steps.
 
@@ -208,3 +208,17 @@ Final production deployment: `ff6f74f4-f666-4452-a0f3-b822161032d7` at [https://
 Live browser QA confirmed settings persist after moving to the next chapter; Genesis favorites filter returns only the saved favorite; Quick Reader recognizes “John” as “यूहन्ना”; chapter picker identifies the current chapter; the verse action sheet displays “यूहन्ना 3:16”; and scoped search for “प्रेम” in John 3 returns John 3:16 and 3:35.
 
 This usability work does not guarantee Google indexing, rankings or traffic. Search Console submission and measured performance remain separate checks.
+
+
+## First-party-only experience and AdSense readiness — 26 Dec 2026
+
+- `prepare-adsense-ready.py` adds nine first-party policy/trust pages: About, Contact, Privacy Policy, Terms, Disclaimer, Copyright and Sources, Editorial Policy, Cookies Policy, and Advertising Policy.
+- The Contact page transparently states that a public contact address and server-side message receiver have not yet been configured; no private email address is published without approval.
+- Sixty-six book introduction pages receive original Hindi context notes to strengthen each directory page's standalone usefulness.
+- Audio, video, radio, BibleProject, YouTube and other reference-provider pages are rewritten as first-party study/read/listen pages. External hyperlinks, remote embeds, external images, external image candidates, linked stylesheets, media sources and external scripts are removed from generated HTML. A local click guard removes external anchors injected by older client scripts.
+- The built-in chapter reader retains native device Hindi text-to-speech, chapter navigation, scoped search, favorites, notes, highlights and JSON backup/restore; the external Free Bibles India parallel-reader link is removed from the rendered page.
+- Cloudflare `_headers` applies static cache policy and basic security response headers. HTML and chapter content use short revalidation windows; static assets are cached longer without assuming filenames are content-hashed.
+- The build repacks the offline ZIP and checks that all nine policy pages, the internal-link guard and performance headers are included.
+- No Google AdSense script, publisher identifier, ad slot or placeholder `ads.txt` has been fabricated. AdSense activation remains pending the owner's real publisher ID, account/site approval, a working public contact route and confirmation that the main Bible text corpus has commercial redistribution rights. No ads are served on the Bible text until those rights are verified.
+- AdSense advertisements, once enabled, inherently may link to advertisers outside the website. The first-party-only reader and content navigation do not prevent this; visitors may encounter external advertiser destinations only if they choose to click an ad.
+- These updates improve local navigation, reader usability, privacy transparency and static caching; they do not guarantee Google approval, indexing, ranking or a particular loading-time record. Performance must be measured on real devices and networks.

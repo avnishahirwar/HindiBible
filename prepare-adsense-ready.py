@@ -448,6 +448,20 @@ def remove_external_promotions():
 
         document = re.sub(r"<img\b([^>]*)>", replace_image, document, flags=re.I)
 
+        def strip_external_srcset(match):
+            candidates=[]
+            for part in match.group(2).split(","):
+                pieces=part.strip().split()
+                if not pieces:
+                    continue
+                if not is_external_url(pieces[0]):
+                    candidates.append(part.strip())
+            if not candidates:
+                return ""
+            return ' srcset="' + escape(", ".join(candidates), quote=True) + '"'
+        document = re.sub(r'\s+srcset\s*=\s*(["\'])(.*?)\1',
+            strip_external_srcset, document, flags=re.I | re.S)
+
         # Remove third-party stylesheets; the site uses its own local CSS and system fonts.
         def replace_external_stylesheet(match):
             nonlocal removed_embeds
