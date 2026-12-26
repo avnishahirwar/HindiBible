@@ -265,6 +265,8 @@ $("parse").addEventListener("click",()=>{
  catch(e){$("parseStatus").textContent=e.message;}
 });
 $("reference").addEventListener("keydown",e=>{if(e.key==="Enter")$("parse").click();});
+const incomingRef=new URLSearchParams(location.search).get("ref");
+if(incomingRef){$("reference").value=incomingRef;setTimeout(()=>$("parse").click(),0);}
 $("open").addEventListener("click",()=>{try{showUrl(selectedUrl());}catch(e){$("parseStatus").textContent=e.message;}});
 $("copy").addEventListener("click",async()=>{
  try{const url=new URL(selectedUrl(),location.origin).href;await navigator.clipboard.writeText(url);$("parseStatus").textContent="संदर्भ लिंक कॉपी हो गया।";}
