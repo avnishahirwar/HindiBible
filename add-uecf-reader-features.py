@@ -301,8 +301,10 @@ function ensureSettings(){
 function addChapterNavigation(){
  var nav=document.querySelector(".chapter-nav");
  var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);
- if(!nav||!match)return;
- var code=match[1],chapter=Number(match[2]),book=getBook(code);
+ var code=document.body.dataset.readerBook||(match&&match[1]);
+ var chapter=Number(document.body.dataset.readerChapter||(match&&match[2]));
+ if(!nav||!code||!chapter)return;
+ var book=getBook(code);
  if(!book)return;
  if(!nav.querySelector("[data-reader-first]")){
   var first=document.createElement("a");first.href="/bible/"+code+"/1.html";first.className="uecf-reader-jump-link";first.dataset.readerFirst="";first.textContent="« पहला";first.setAttribute("aria-label",book.name+" पहला अध्याय");
@@ -319,8 +321,11 @@ function addChapterNavigation(){
  }
 }
 function openChapterPicker(){
- var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);if(!match)return;
- var book=getBook(match[1]);if(!book)return;
+ var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);
+ var code=document.body.dataset.readerBook||(match&&match[1]);
+ var chapter=Number(document.body.dataset.readerChapter||(match&&match[2]));
+ if(!code||!chapter)return;
+ var book=getBook(code);if(!book)return;
  var dialog=document.getElementById("chapterPickerDialog");
  if(!dialog){
   dialog=document.createElement("dialog");dialog.id="chapterPickerDialog";dialog.className="uecf-reader-dialog uecf-chapter-picker";
@@ -331,8 +336,8 @@ function openChapterPicker(){
  var grid=dialog.querySelector("#chapterPickerGrid");grid.replaceChildren();
  dialog.querySelector("#chapterPickerTitle").textContent=book.name+" — "+book.chapters+" अध्याय";
  for(var n=1;n<=book.chapters;n++){
-  var a=document.createElement("a");a.href="/bible/"+match[1]+"/"+n+".html";a.textContent=String(n);
-  if(n===Number(match[2]))a.setAttribute("aria-current","page");
+  var a=document.createElement("a");a.href="/bible/"+code+"/"+n+".html";a.textContent=String(n);
+  if(n===chapter)a.setAttribute("aria-current","page");
   grid.append(a);
  }
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
@@ -340,7 +345,10 @@ function openChapterPicker(){
 function addSearchScopes(){
  var form=document.querySelector("form[data-search-form]");
  if(!form||form.querySelector("[data-reader-search-scope]"))return;
- var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);if(!match)return;
+ var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);
+ var code=document.body.dataset.readerBook||(match&&match[1]);
+ var chapter=Number(document.body.dataset.readerChapter||(match&&match[2]));
+ if(!code||!chapter)return;
  var input=form.querySelector('input[name="q"]');if(!input)return;
  var select=document.createElement("select");select.className="uecf-search-scope";select.dataset.readerSearchScope="";
  select.setAttribute("aria-label","खोज का क्षेत्र");
@@ -358,7 +366,7 @@ function addSearchScopes(){
   results.replaceChildren();
   try{
    var rows=await fetch("/data/search-index.json").then(function(r){if(!r.ok)throw new Error("खोज सूची उपलब्ध नहीं है।");return r.json();});
-   var found=rows.filter(function(row){return String(row[0]).padStart(2,"0")===match[1]&&(select.value!=="chapter"||Number(row[1])===Number(match[2]))&&normalize(row[3]).includes(query);}).slice(0,60);
+   var found=rows.filter(function(row){return String(row[0]).padStart(2,"0")===code&&(select.value!=="chapter"||Number(row[1])===chapter)&&normalize(row[3]).includes(query);}).slice(0,60);
    if(status)status.textContent=found.length?found.length+" परिणाम मिले।":"इस क्षेत्र में कोई पद नहीं मिला।";
    if(!results)return;
    found.forEach(function(row){
