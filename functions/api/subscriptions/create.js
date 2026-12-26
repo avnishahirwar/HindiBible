@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
 
     const subscription = await razorpayRequest(env, "/subscriptions", {
       plan_id: savedPlan.razorpay_plan_id,
-      total_count: 120,
+      total_count: plan.period === "monthly" ? 120 : 10,
       quantity: 1,
       customer_notify: true,
       notes: {
