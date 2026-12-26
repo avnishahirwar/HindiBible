@@ -63,7 +63,7 @@ if html_count < 1300:
     raise SystemExit("Unexpectedly few HTML pages received site-wide SEO hygiene: " + str(html_count))
 # Consolidate legacy extensionless chapter aliases and the root index alias.
 redirects = root / "_redirects"
-redirect_rules = "/index.html / 301\\n/bible/:book/:chapter /bible/:book/:chapter.html 301\\n"
+redirect_rules = "/index.html / 301\n/bible/:book/:chapter /bible/:book/:chapter.html 301\n"
 redirects.write_text(redirect_rules, encoding="utf-8")
 asset = root / "assets" / "hindi-bible-social.svg"
 if not asset.exists() or asset.stat().st_size < 300:
