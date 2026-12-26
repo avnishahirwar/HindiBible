@@ -2,7 +2,6 @@
 """Add an original, factual Hindi Bible app and offline access directory."""
 from pathlib import Path
 import sys
-import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 out = root / "apps" / "index.html"
@@ -69,14 +68,12 @@ out.write_text(html, encoding="utf-8")
 sitemap = root / "sitemap.xml"
 if not sitemap.exists():
     raise SystemExit("sitemap.xml missing; refusing to create an incomplete sitemap")
-tree = ET.parse(sitemap)
-urlset = tree.getroot()
-ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-locs = {node.text for node in urlset.findall(f"{ns}url/{ns}loc")}
+sitemap_text = sitemap.read_text(encoding="utf-8")
 url = "https://hindi-bible.pages.dev/apps/"
-if url not in locs:
-    node = ET.SubElement(urlset, f"{ns}url")
-    ET.SubElement(node, f"{ns}loc").text = url
-    ET.SubElement(node, f"{ns}lastmod").text = "2026-12-26"
-    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
+if url not in sitemap_text:
+    entry = "<url><loc>" + url + "</loc><lastmod>2026-12-26</lastmod></url>"
+    if "</urlset>" not in sitemap_text:
+        raise SystemExit("Unexpected sitemap format; refusing to rewrite it")
+    sitemap_text = sitemap_text.replace("</urlset>", entry + "</urlset>", 1)
+    sitemap.write_text(sitemap_text, encoding="utf-8")
 print("Created /apps/ with Android, PWA/home-screen and desktop offline options; sitemap updated.")
