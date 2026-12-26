@@ -159,7 +159,7 @@ name_credit = '<section class="section panel" id="anjali-ahirwar-credit" aria-la
 if 'id="anjali-ahirwar-credit"' not in about_html:
     if "</main>" not in about_html:
         raise SystemExit("About page main element missing; refusing to add the name outside page content.")
-    about_html = about_html.replace("</main>", name_credit + "\\n</main>", 1)
+    about_html = about_html.replace("</main>", name_credit + "\n</main>", 1)
     about_page.write_text(about_html, encoding="utf-8")
 
 donation_section = r'''
