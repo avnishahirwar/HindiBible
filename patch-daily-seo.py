@@ -30,6 +30,8 @@ if "वचन लोड हो रहा है" in text or '<p id="daily-fact">
 page.write_text(text, encoding="utf-8")
 print("Daily page first-render text verified: verse, reflection, fact, word and quiz are present in HTML.")
 
+# This runs once before page generators and once after them; the second pass
+# covers every generated static page as well as the original source pages.
 # Site-wide crawl and sharing hygiene: use one homepage URL and a site-owned
 # social preview image. Preserve existing page-specific OG metadata.
 from urllib.parse import urlparse
