@@ -2,6 +2,7 @@
 """Add an original, factual Hindi Bible app and offline access directory."""
 from pathlib import Path
 import sys
+import re
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 out = root / "apps" / "index.html"
@@ -87,3 +88,175 @@ if url not in sitemap_text:
     sitemap_text = sitemap_text.replace("</urlset>", entry + "</urlset>", 1)
     sitemap.write_text(sitemap_text, encoding="utf-8")
 print("Created /apps/ with Android, PWA/home-screen and desktop offline options; sitemap updated.")
+
+
+
+# Add a visible, transparent donation section without activating an unverified payment destination.
+# The payment destination is intentionally empty until the site owner supplies a verified UPI ID
+# or a real HTTPS payment link. The build and page must never publish a placeholder payment route.
+about_page = root / "about" / "index.html"
+if not about_page.exists():
+    raise SystemExit("about/index.html missing; refusing to add an orphan donation section.")
+about_html = about_page.read_text(encoding="utf-8")
+donation_section = r'''
+<section class="section" id="donate" aria-labelledby="donate-title">
+  <div class="panel">
+    <p class="eyebrow">स्वैच्छिक सहयोग</p>
+    <h2 id="donate-title">इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2>
+    <p>आपका स्वैच्छिक योगदान वेबसाइट के रखरखाव, पाठकों के लिए निःशुल्क उपलब्धता और अध्ययन सुविधाओं के विकास में सहायता कर सकता है। दान करना पूरी तरह वैकल्पिक है; वेबसाइट की सामान्य पठन सुविधाएँ बिना भुगतान के उपलब्ध रहेंगी।</p>
+    <div class="donation-amounts" role="group" aria-label="योगदान की सुझाई गई राशि">
+      <button type="button" class="donation-amount" data-donation-amount="51">₹51</button>
+      <button type="button" class="donation-amount" data-donation-amount="101">₹101</button>
+      <button type="button" class="donation-amount" data-donation-amount="251">₹251</button>
+      <button type="button" class="donation-amount" data-donation-amount="501">₹501</button>
+    </div>
+    <label for="donation-amount">या अपनी राशि चुनें (₹1 से ₹50,000)</label>
+    <input id="donation-amount" name="donation-amount" type="number" min="1" max="50000" step="1" value="101" inputmode="numeric">
+    <p><a id="donation-pay" class="btn is-disabled" aria-disabled="true" role="link">भुगतान सेटअप पूरा होने पर दान करें</a></p>
+    <p id="donation-payment-status" class="note" role="status" aria-live="polite">भुगतान अभी सक्रिय नहीं है। सही UPI ID या सत्यापित payment link जुड़ने के बाद ही यह बटन चालू होगा। अभी कोई पैसा इस वेबसाइट के माध्यम से नहीं लिया जा रहा है।</p>
+    <h3>योगदान के बारे में</h3>
+    <ul class="list">
+      <li>योगदान पूरी तरह स्वैच्छिक है; दान न करने पर कोई सुविधा बंद नहीं होगी।</li>
+      <li>भुगतान शुरू होने पर राशि और प्राप्तकर्ता का नाम अपने UPI/payment app में जाँचें।</li>
+      <li>यह पेज किसी 80G कर-छूट या tax-deduction receipt का दावा नहीं करता।</li>
+      <li>वेबसाइट आपका UPI PIN, OTP, कार्ड नंबर या बैंक पासवर्ड नहीं माँगेगी। ये विवरण केवल अपने अधिकृत payment app में दर्ज करें।</li>
+    </ul>
+  </div>
+</section>
+<script>
+(() => {
+  // Configure one verified destination after the owner supplies it.
+  const donationUpiId = "";
+  const donationPaymentUrl = "";
+  const amountInput = document.getElementById("donation-amount");
+  const payLink = document.getElementById("donation-pay");
+  const status = document.getElementById("donation-payment-status");
+  if (!amountInput || !payLink || !status) return;
+
+  document.querySelectorAll("[data-donation-amount]").forEach((button) => {
+    button.addEventListener("click", () => {
+      amountInput.value = button.getAttribute("data-donation-amount");
+      amountInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+
+  function refreshDonationLink() {
+    const amount = Number(amountInput.value);
+    if (!Number.isInteger(amount) || amount < 1 || amount > 50000) {
+      payLink.removeAttribute("href");
+      payLink.setAttribute("aria-disabled", "true");
+      status.textContent = "कृपया ₹1 से ₹50,000 के बीच पूरी रुपये की राशि चुनें।";
+      return;
+    }
+
+    if (/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(donationUpiId)) {
+      const params = new URLSearchParams({
+        pa: donationUpiId,
+        pn: "Hindi Bible Website Support",
+        am: String(amount),
+        cu: "INR",
+        tn: "Voluntary support for Hindi Bible website"
+      });
+      payLink.href = "upi://pay?" + params.toString();
+      payLink.setAttribute("aria-disabled", "false");
+      payLink.classList.remove("is-disabled");
+      payLink.textContent = "UPI से ₹" + amount + " का योगदान करें";
+      status.textContent = "आपका UPI app खुलेगा। भुगतान की पुष्टि करने से पहले प्राप्तकर्ता का नाम और राशि अवश्य जाँचें।";
+      return;
+    }
+
+    if (/^https:\/\/\S+$/i.test(donationPaymentUrl)) {
+      payLink.href = donationPaymentUrl;
+      payLink.target = "_blank";
+      payLink.rel = "noopener noreferrer";
+      payLink.setAttribute("aria-disabled", "false");
+      payLink.classList.remove("is-disabled");
+      payLink.textContent = "सुरक्षित payment page खोलें";
+      status.textContent = "भुगतान पेज खुलने पर राशि और प्राप्तकर्ता का नाम जाँचें।";
+      return;
+    }
+
+    payLink.removeAttribute("href");
+    payLink.removeAttribute("target");
+    payLink.setAttribute("aria-disabled", "true");
+    payLink.classList.add("is-disabled");
+    payLink.textContent = "भुगतान सेटअप पूरा होने पर दान करें";
+    status.textContent = "भुगतान अभी सक्रिय नहीं है। साइट संचालक की सत्यापित UPI ID या HTTPS payment link जुड़ने के बाद ही यह बटन चालू होगा।";
+  }
+
+  amountInput.addEventListener("input", refreshDonationLink);
+  refreshDonationLink();
+})();
+</script>
+'''
+if 'id="donate"' not in about_html:
+    if "</main>" not in about_html:
+        raise SystemExit("about/index.html missing </main>; refusing unsafe donation insertion.")
+    about_html = about_html.replace("</main>", donation_section + "\n</main>", 1)
+    about_page.write_text(about_html, encoding="utf-8")
+else:
+    if 'data-donation-amount="51"' not in about_html or 'donationPaymentUrl' not in about_html:
+        raise SystemExit("Existing donation section is incomplete; refusing to overwrite it.")
+
+# Put one donation entry in every shared main navigation, preserving existing links.
+main_nav_count = 0
+for page in sorted(root.rglob("*.html")):
+    page_text = page.read_text(encoding="utf-8")
+    if 'href="/about/#donate"' in page_text:
+        pass
+    def add_donate_link(match):
+        global main_nav_count
+        main_nav_count += 1
+        nav_open, nav_body, nav_close = match.group(1), match.group(2), match.group(3)
+        if 'href="/about/#donate"' in nav_body:
+            return match.group(0)
+        return nav_open + nav_body + '<a href="/about/#donate">दान करें</a>' + nav_close
+    updated = re.sub(
+        r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
+        add_donate_link,
+        page_text,
+        count=1,
+        flags=re.I | re.S
+    )
+    if updated != page_text:
+        page.write_text(updated, encoding="utf-8")
+
+# The app directory has a standalone navigation and must also expose the contribution route.
+apps_html = out.read_text(encoding="utf-8")
+apps_html = apps_html.replace(
+    '<a href="/downloads/">ऑफलाइन पैक</a></nav>',
+    '<a href="/downloads/">ऑफलाइन पैक</a><a href="/about/#donate">दान करें</a></nav>'
+)
+out.write_text(apps_html, encoding="utf-8")
+
+# Give homepage visitors a clear contribution entry point without adding another HTML page.
+homepage = root / "index.html"
+homepage_text = homepage.read_text(encoding="utf-8")
+if 'href="/about/#donate"' not in homepage_text:
+    cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/about/#donate">दान और सहयोग के बारे में जानें →</a></section>'
+    marker = '<section class="section site-policy-links">'
+    if marker in homepage_text:
+        homepage_text = homepage_text.replace(marker, cta + marker, 1)
+    elif "</main>" in homepage_text:
+        homepage_text = homepage_text.replace("</main>", cta + "</main>", 1)
+    else:
+        raise SystemExit("Homepage insertion point missing; refusing to append donation CTA outside main.")
+    homepage.write_text(homepage_text, encoding="utf-8")
+
+# Build-time safeguards: no placeholder payment destination and no active payment button without setup.
+final_about = about_page.read_text(encoding="utf-8")
+if final_about.count('id="donate"') != 1:
+    raise SystemExit("Donation section must appear exactly once on the About page.")
+if 'donationUpiId = ""' not in final_about or 'donationPaymentUrl = ""' not in final_about:
+    raise SystemExit("Unverified payment destination found; review before activating donations.")
+if 'aria-disabled="true"' not in final_about or 'भुगतान अभी सक्रिय नहीं है' not in final_about:
+    raise SystemExit("Donation must remain visibly disabled until the real payment destination is configured.")
+if 'href="javascript:' in final_about or 'example@upi' in final_about or 'your-upi-id' in final_about:
+    raise SystemExit("Placeholder or unsafe donation URL detected.")
+if 'href="/about/#donate"' not in homepage_text:
+    raise SystemExit("Homepage donation discovery link missing.")
+for page in sorted(root.rglob("*.html")):
+    page_text = page.read_text(encoding="utf-8")
+    if 'class="main-nav"' in page_text and 'href="/about/#donate"' not in page_text:
+        raise SystemExit("Donation navigation link missing from shared main navigation: " + str(page))
+print("Donation section verified: homepage CTA, shared navigation, 4 suggested amounts, custom amount validation, and safely disabled payment until a verified destination is configured.")
