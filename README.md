@@ -40,3 +40,8 @@
 ## Build-time quality checks
 
 Cloudflare Pages build अब `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है और production publish से पहले जाँचता है कि homepage, robots.txt, sitemap.xml तथा sitemap के सभी 1,256 URLs मौजूद हैं।
+
+
+## Website footer
+
+The Cloudflare Pages build uses a neutral, site-owned footer across all 1,256 HTML pages. It describes the reading experience and browser-local bookmarks without displaying external-site promotional links. The Bible text itself is not edited by this footer step. The transformation is implemented and validated by `apply-footer.py`.
