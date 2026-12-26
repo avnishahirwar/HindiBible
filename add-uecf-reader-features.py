@@ -251,6 +251,7 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
 .uecf-audio-speed small{flex-basis:100%;color:var(--pref-muted)}
 .uecf-audio-speed select{max-width:100%;min-width:min(250px,100%);padding:8px 10px;border:1px solid var(--pref-line);border-radius:8px;background:var(--pref-bg);color:var(--pref-ink);font:inherit}
 .uecf-audio-speed .uecf-audio-voice-status{flex-basis:100%;font-weight:600}
+.uecf-audio-speed button{padding:8px 11px;border:1px solid var(--pref-line);border-radius:9px;background:var(--pref-bg);color:var(--pref-ink);font:inherit;cursor:pointer}
 @media print {
  .uecf-reader-trigger,.uecf-reader-dialog,.uecf-reader-jump,.uecf-reader-book-tools,.uecf-verse-action-dialog {display:none!important;}
 }
@@ -613,7 +614,7 @@ function addAudioSpeedControl(){
 
  var voiceLabel=document.createElement("label");
  voiceLabel.htmlFor="hindiBibleAudioVoice";
- voiceLabel.textContent="हिंदी आवाज़";
+ voiceLabel.textContent="भारतीय हिंदी आवाज़";
  var voiceSelect=document.createElement("select");
  voiceSelect.id="hindiBibleAudioVoice";
  voiceSelect.setAttribute("aria-label","भारतीय हिंदी आवाज़ चुनें");
@@ -622,6 +623,16 @@ function addAudioSpeedControl(){
  autoOption.textContent="स्वतः — भारतीय हिंदी (hi-IN)";
  var voiceStatus=document.createElement("small");
  voiceStatus.className="uecf-audio-voice-status";
+ var testVoiceButton=document.createElement("button");
+ testVoiceButton.type="button";
+ testVoiceButton.className="uecf-reader-trigger";
+ testVoiceButton.textContent="आवाज़ जाँचें";
+ testVoiceButton.addEventListener("click",function(){
+  var sample=new window.SpeechSynthesisUtterance("नमस्कार। यह भारतीय हिंदी आवाज़ का परीक्षण है।");
+  try{synth.cancel();synth.speak(sample);}catch(e){
+   voiceStatus.textContent="आवाज़ परीक्षण उपलब्ध नहीं है। अपने डिवाइस की Text-to-speech settings जाँचें।";
+  }
+ });
  function refreshHindiVoices(){
   var voices=getHindiVoices(synth),saved="";
   try{saved=localStorage.getItem(AUDIO_VOICE_KEY)||"";}catch(e){}
@@ -644,7 +655,7 @@ function addAudioSpeedControl(){
  });
  var help=document.createElement("small");
  help.textContent="वाचन का locale भारतीय हिंदी (hi-IN) रहेगा। सूची में उपलब्ध भारतीय Hindi voices दिखती हैं; चुनी हुई आवाज़ इसी ब्राउज़र में सेव होगी।";
- box.append(speedLabel,speedInput,speedOutput,voiceLabel,voiceSelect,help,voiceStatus);
+ box.append(speedLabel,speedInput,speedOutput,voiceLabel,voiceSelect,testVoiceButton,help,voiceStatus);
  var host=document.querySelector(".reader-tools,.actions,.tools");
  if(host)host.append(box);
  else verses.parentNode.insertBefore(box,verses);
