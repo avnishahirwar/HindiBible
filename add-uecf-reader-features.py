@@ -244,6 +244,11 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
  .uecf-reader-matches {grid-template-columns:1fr;}
  .uecf-reader-dialog-inner {padding:15px;}
 }
+.uecf-audio-speed{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid var(--pref-line);border-radius:12px;background:var(--pref-card);color:var(--pref-ink)}
+.uecf-audio-speed label{font-weight:700}
+.uecf-audio-speed input[type="range"]{width:min(260px,48vw);accent-color:var(--pref-link)}
+.uecf-audio-speed output{min-width:3.5em;font-weight:750;font-variant-numeric:tabular-nums}
+.uecf-audio-speed small{flex-basis:100%;color:var(--pref-muted)}
 @media print {
  .uecf-reader-trigger,.uecf-reader-dialog,.uecf-reader-jump,.uecf-reader-book-tools,.uecf-verse-action-dialog {display:none!important;}
 }
@@ -533,8 +538,65 @@ function enhanceBooksDirectory(){
  document.addEventListener("click",function(e){var b=e.target.closest("[data-book-fav]");if(!b)return;e.preventDefault();var set=favorites(),id=b.dataset.bookFav;if(set.has(id))set.delete(id);else set.add(id);safeWrite(key,[...set]);update();var filter=document.querySelector('[data-filter="fav"]');if(filter&&filter.getAttribute("aria-pressed")==="true")filter.click();});
  update();
 }
+var AUDIO_SPEED_KEY="hindiBibleAudioSpeedV1";
+function getAudioSpeed(){
+ var saved=1;
+ try{saved=Number(localStorage.getItem(AUDIO_SPEED_KEY)||"1");}catch(e){}
+ return Number.isFinite(saved)?clamp(saved,.75,4):1;
+}
+function addAudioSpeedControl(){
+ var verses=document.querySelector(".verse-list");
+ var synth=window.speechSynthesis;
+ if(!verses||!synth||typeof synth.speak!=="function"||typeof window.SpeechSynthesisUtterance!=="function")return;
+ if(document.querySelector("[data-hindi-audio-speed]"))return;
+
+ var box=document.createElement("section");
+ box.className="uecf-audio-speed";
+ box.dataset.hindiAudioSpeed="";
+ var label=document.createElement("label");
+ label.htmlFor="hindiBibleAudioSpeed";
+ label.textContent="ऑडियो गति";
+ var input=document.createElement("input");
+ input.type="range";
+ input.id="hindiBibleAudioSpeed";
+ input.min=".75";
+ input.max="4";
+ input.step=".25";
+ input.value=String(getAudioSpeed());
+ input.setAttribute("aria-label","ऑडियो पढ़ने की गति");
+ var output=document.createElement("output");
+ output.htmlFor=input.id;
+ output.value=Number(input.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
+ var help=document.createElement("small");
+ help.textContent="0.75× से 4× तक चुनें। बदलाव अगले वाचन से लागू होगा; वास्तविक गति आपके फोन और उपलब्ध हिंदी आवाज़ पर निर्भर कर सकती है।";
+ input.addEventListener("input",function(){
+  var speed=clamp(Number(input.value)||1,.75,4);
+  try{localStorage.setItem(AUDIO_SPEED_KEY,String(speed));}catch(e){}
+  output.value=speed.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
+ });
+ box.append(label,input,output,help);
+
+ var host=document.querySelector(".reader-tools,.actions,.tools");
+ if(host)host.append(box);
+ else verses.parentNode.insertBefore(box,verses);
+
+ // Apply the chosen speed to every browser-native speech utterance used by this reader.
+ // Do not replace the site's existing play/pause/stop controls or text-selection behavior.
+ if(!synth.__hindiBibleAudioSpeedPatched){
+  var originalSpeak=synth.speak;
+  try{
+   synth.speak=function(utterance){
+    try{if(utterance&&typeof utterance==="object")utterance.rate=getAudioSpeed();}catch(e){}
+    return originalSpeak.call(synth,utterance);
+   };
+   Object.defineProperty(synth,"__hindiBibleAudioSpeedPatched",{value:true,configurable:false});
+  }catch(e){
+   // If the browser disallows method wrapping, keep the speed selector visible but do not break TTS.
+  }
+ }
+}
 function init(){
- applyPrefs();ensureSettings();addChapterNavigation();addSearchScopes();addVerseActionSheet();addKeyboardNavigation();addReaderFavoritesOnQuick();enhanceBooksDirectory();addVerseBackup();applyVerseHighlights();addMobileSwipe();addParallelReaderLink();
+ applyPrefs();ensureSettings();addChapterNavigation();addSearchScopes();addVerseActionSheet();addKeyboardNavigation();addReaderFavoritesOnQuick();enhanceBooksDirectory();addVerseBackup();applyVerseHighlights();addMobileSwipe();addParallelReaderLink();addAudioSpeedControl();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
