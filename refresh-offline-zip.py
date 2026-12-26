@@ -92,8 +92,9 @@ with ZipFile(archive, "r") as zf:
         "study/audio-sermons/index.html",
         "study/radio/index.html",
         "study/youtube/index.html",
+        "study/questions/index.html",
     }
     missing = required - names
     if missing:
         raise SystemExit("Offline ZIP missing required files: " + ", ".join(sorted(missing)))
-print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader, transliteration, Hindi Bible Study Center and 43 BibleVani-inspired resource pages verified.")
+print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader, transliteration, Hindi Bible Study Center and 44 BibleVani-inspired resource pages verified.")
