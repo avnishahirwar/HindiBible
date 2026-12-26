@@ -68,3 +68,8 @@ The cancellation control is available in the same browser/device that started th
 - Verify the live customer flow and cancellation procedure before announcing the subscription option.
 
 The website makes no 80G, charitable-registration or tax-deduction claim. Gateway and recurring-product fees depend on Razorpay merchant terms and payment method; confirm the applicable fees in the merchant account before launch.
+
+
+## Build and release invariants
+
+The Pages build retains the existing site contract: 1,394 HTML documents and 1,393 sitemap URLs. The subscription section is added to the existing About page and does not create another indexable page. The current preview build command checks these exact counts. A successful preview build is not a production release and does not enable payment collection.
