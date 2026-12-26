@@ -692,7 +692,7 @@ def add_chapter_page(path, html):
         raise SystemExit("Invalid chapter page path " + rel)
     html = add_common_assets(html)
     # Keep a single semantic H1 per chapter page; the book name is the main title.
-    html, _ = re.subn(r'<h1([^>]*data-chapter-label[^>]*)>([\\s\\S]*?)</h1>', r'<h2\\1>\\2</h2>', html, count=1)
+    html, _ = re.subn(r'<h1([^>]*data-chapter-label[^>]*)>([\s\S]*?)</h1>', r'<h2\1>\2</h2>', html, count=1)
     if "data-reader-book=" not in html:
         html = re.sub(
             r'<body([^>]*)>',
