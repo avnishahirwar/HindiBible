@@ -94,10 +94,65 @@ print("Created /apps/ with Android, PWA/home-screen and desktop offline options;
 # Add a visible, transparent donation section without activating an unverified payment destination.
 # The payment destination is intentionally empty until the site owner supplies a verified UPI ID
 # or a real HTTPS payment link. The build and page must never publish a placeholder payment route.
-about_page = out  # Reuse the existing /apps/ page; do not depend on a missing /about/ route
+about_page = root / "about" / "index.html"
+about_page.parent.mkdir(parents=True, exist_ok=True)
 if not about_page.exists():
-    raise SystemExit("apps/index.html missing; refusing to add an orphan donation section.")
-about_html = about_page.read_text(encoding="utf-8")
+    about_html = """<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>हमारे बारे में | पवित्र बाइबिल — हिंदी</title>
+<meta name="description" content="पवित्र बाइबिल हिंदी वेबसाइट के उद्देश्य, निःशुल्क पठन, पारदर्शिता और स्वैच्छिक सहयोग के बारे में जानें।">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://hindi-bible.pages.dev/about/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="हमारे बारे में | पवित्र बाइबिल — हिंदी">
+<meta property="og:description" content="हिंदी बाइबिल पढ़ने और अध्ययन के लिए निःशुल्क संसाधन।">
+<meta property="og:url" content="https://hindi-bible.pages.dev/about/">
+<meta property="og:image" content="https://hindi-bible.pages.dev/assets/hindi-bible-social.svg">
+<style>
+body{margin:0;background:#f5f7fa;color:#172b43;font:17px/1.75 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header,main,footer{width:min(960px,calc(100% - 32px));margin:auto}
+header{padding:20px 0;border-bottom:1px solid #dbe3ec}
+.main-nav{display:flex;flex-wrap:wrap;gap:16px}
+a{color:#203a5b}.main-nav a{text-decoration:none;font-weight:600}
+main{padding:28px 0 56px}h1{line-height:1.25;font-size:clamp(2rem,5vw,3rem)}
+.section{margin:24px 0}.panel{background:#fff;border:1px solid #dbe3ec;border-radius:16px;padding:24px}
+.eyebrow{color:#52647a;font-weight:700}.btn{display:inline-block;background:#203a5b;color:#fff;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font:inherit}
+.note{background:#eaf0f7;border-left:4px solid #203a5b;padding:12px 16px;color:#33465c}
+input,select{max-width:100%;padding:10px;border:1px solid #b9c6d4;border-radius:8px;font:inherit}
+.donation-amounts{display:flex;gap:8px;flex-wrap:wrap}.donation-amount{padding:8px 14px;border:1px solid #b9c6d4;border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+.is-disabled{opacity:.55;pointer-events:none}footer{border-top:1px solid #dbe3ec;padding:24px 0;color:#52647a}
+</style>
+</head>
+<body>
+<header><nav class="main-nav" aria-label="मुख्य नेविगेशन"><a href="/">होम</a><a href="/books/">सभी पुस्तकें</a><a href="/reader/">बाइबिल रीडर</a><a href="/study/">अध्ययन केंद्र</a></nav></header>
+<main>
+<section class="section panel">
+<p class="eyebrow">पवित्र बाइबिल — हिंदी</p>
+<h1>हमारे बारे में</h1>
+<p>इस वेबसाइट का उद्देश्य हिंदी पाठकों को बाइबिल पढ़ने, खोजने और अध्ययन करने के लिए सरल, मोबाइल-अनुकूल संसाधन उपलब्ध कराना है। यहाँ 66 पुस्तकें, 1,189 अध्याय और अध्ययन की सहायक सुविधाएँ व्यवस्थित रूप से प्रस्तुत की गई हैं।</p>
+<p><strong>सामान्य बाइबिल पठन सभी के लिए निःशुल्क है।</strong> नीचे दिया गया सहयोग विकल्प वैकल्पिक है और किसी पाठ, अध्याय या सामान्य सुविधा को भुगतान के पीछे नहीं रखता।</p>
+</section>
+</main>
+<footer><a href="/">होम</a> · <a href="/privacy/">गोपनीयता</a> · <a href="/terms/">नियम</a> · <a href="/contact/">संपर्क</a></footer>
+</body>
+</html>"""
+    about_page.write_text(about_html, encoding="utf-8")
+    about_sitemap = root / "sitemap.xml"
+    if not about_sitemap.exists():
+        raise SystemExit("sitemap.xml missing; refusing to create an incomplete About page.")
+    about_sitemap_text = about_sitemap.read_text(encoding="utf-8")
+    about_url = "https://hindi-bible.pages.dev/about/"
+    if about_url not in about_sitemap_text:
+        about_entry = "<url><loc>" + about_url + "</loc><lastmod>2026-12-26</lastmod></url>"
+        if "</urlset>" not in about_sitemap_text:
+            raise SystemExit("Unexpected sitemap format; refusing to rewrite it.")
+        about_sitemap_text = about_sitemap_text.replace("</urlset>", about_entry + "</urlset>", 1)
+        about_sitemap.write_text(about_sitemap_text, encoding="utf-8")
+else:
+    about_html = about_page.read_text(encoding="utf-8")
 donation_section = r'''
 <section class="section" id="donate" aria-labelledby="donate-title">
   <div class="panel">
@@ -202,15 +257,15 @@ else:
 main_nav_count = 0
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'href="/apps/#donate"' in page_text:
+    if 'href="/about/#donate"' in page_text:
         pass
     def add_donate_link(match):
         global main_nav_count
         main_nav_count += 1
         nav_open, nav_body, nav_close = match.group(1), match.group(2), match.group(3)
-        if 'href="/apps/#donate"' in nav_body:
+        if 'href="/about/#donate"' in nav_body:
             return match.group(0)
-        return nav_open + nav_body + '<a href="/apps/#donate">दान करें</a>' + nav_close
+        return nav_open + nav_body + '<a href="/about/#donate">दान करें</a>' + nav_close
     updated = re.sub(
         r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
         add_donate_link,
@@ -225,7 +280,7 @@ for page in sorted(root.rglob("*.html")):
 apps_html = out.read_text(encoding="utf-8")
 apps_html = apps_html.replace(
     '<a href="/downloads/">ऑफलाइन पैक</a></nav>',
-    '<a href="/downloads/">ऑफलाइन पैक</a><a href="/apps/#donate">दान करें</a></nav>'
+    '<a href="/downloads/">ऑफलाइन पैक</a><a href="/about/#donate">दान करें</a></nav>'
 )
 out.write_text(apps_html, encoding="utf-8")
 
@@ -233,7 +288,7 @@ out.write_text(apps_html, encoding="utf-8")
 homepage = root / "index.html"
 homepage_text = homepage.read_text(encoding="utf-8")
 if 'class="section donation-home-cta"' not in homepage_text:
-    cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/apps/#donate">दान और सहयोग के बारे में जानें →</a></section>'
+    cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/about/#donate">दान और सहयोग के बारे में जानें →</a></section>'
     marker = '<section class="section site-policy-links">'
     if marker in homepage_text:
         homepage_text = homepage_text.replace(marker, cta + marker, 1)
@@ -376,25 +431,25 @@ else:
 # Add a separate navigation entry for subscription while preserving existing items.
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'class="main-nav"' in page_text and 'href="/apps/#subscribe"' not in page_text:
+    if 'class="main-nav"' in page_text and 'href="/about/#subscribe"' not in page_text:
         page_text = re.sub(
             r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
-            lambda m: m.group(1) + m.group(2) + '<a href="/apps/#subscribe">सदस्यता</a>' + m.group(3),
+            lambda m: m.group(1) + m.group(2) + '<a href="/about/#subscribe">सदस्यता</a>' + m.group(3),
             page_text, count=1, flags=re.I | re.S
         )
         page.write_text(page_text, encoding="utf-8")
 
 apps_html = out.read_text(encoding="utf-8")
-if 'href="/apps/#subscribe"' not in apps_html:
+if 'href="/about/#subscribe"' not in apps_html:
     apps_html = apps_html.replace(
-        '<a href="/apps/#donate">दान करें</a></nav>',
-        '<a href="/apps/#donate">दान करें</a><a href="/apps/#subscribe">सदस्यता</a></nav>'
+        '<a href="/about/#donate">दान करें</a></nav>',
+        '<a href="/about/#donate">दान करें</a><a href="/about/#subscribe">सदस्यता</a></nav>'
     )
     out.write_text(apps_html, encoding="utf-8")
 
 homepage_text = homepage.read_text(encoding="utf-8")
 if 'class="section supporter-home-cta"' not in homepage_text:
-    supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/apps/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
+    supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/about/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
     homepage_text = homepage_text.replace("</main>", supporter_cta + "</main>", 1)
     homepage.write_text(homepage_text, encoding="utf-8")
 
@@ -408,10 +463,10 @@ if 'aria-disabled="true"' not in final_about or 'भुगतान अभी �
     raise SystemExit("Donation must remain visibly disabled until the real payment destination is configured.")
 if 'href="javascript:' in final_about or 'example@upi' in final_about or 'your-upi-id' in final_about:
     raise SystemExit("Placeholder or unsafe donation URL detected.")
-if 'href="/apps/#donate"' not in homepage_text:
+if 'href="/about/#donate"' not in homepage_text:
     raise SystemExit("Homepage donation discovery link missing.")
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'class="main-nav"' in page_text and 'href="/apps/#donate"' not in page_text:
+    if 'class="main-nav"' in page_text and 'href="/about/#donate"' not in page_text:
         raise SystemExit("Donation navigation link missing from shared main navigation: " + str(page))
 print("Donation section verified: homepage CTA, shared navigation, 4 suggested amounts, custom amount validation, and safely disabled payment until a verified destination is configured.")
