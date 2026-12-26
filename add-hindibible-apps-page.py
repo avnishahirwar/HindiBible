@@ -13,7 +13,7 @@ html = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>हिंदी बाइबिल ऐप डाउनलोड और ऑफलाइन पढ़ें | पवित्र बाइबिल</title>
-<meta name="description" content="हिंदी बाइबिल मोबाइल पर पढ़ें, होम स्क्रीन पर इंस्टॉल करें या पूरी 66 पुस्तकों वाली वेबसाइट ऑफलाइन डाउनलोड करें। Android ऐप और Windows, macOS, Linux के लिए निर्देश।">
+<meta name="description" content="हिंदी बाइबिल मोबाइल पर पढ़ें या होम स्क्रीन पर जोड़ें। Android ऐप देखें और Windows, macOS, Linux के लिए ऑफलाइन ZIP डाउनलोड करें।">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="https://hindi-bible.pages.dev/apps/">
 <meta property="og:type" content="website">
