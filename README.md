@@ -65,7 +65,7 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-hindibible-playlists.py` adds a local-first shareable chapter playlist builder; the shared URL contains only chapter references and no user data is sent to a server.
 - `add-verse-cards.py` adds a browser Canvas PNG verse-card maker with five themes, square/story/landscape sizes, download and native share support; no image or user data is uploaded.
 - `add-books-index.py` creates a static, searchable 66-book / 1,189-chapter directory with direct chapter links, Old/New Testament filters and print layout; build validation checks every chapter target before publishing.
-- `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text.
+- `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text. The resume record stays on the same browser/device and is not cloud-synced.
 - `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory and reader pages, then verifies archive integrity and required files.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
