@@ -29,6 +29,7 @@
 - `/passage/` पर `John 3:16-20` या `यूहन्ना 3:16-20` जैसे संदर्भ से सीधे अध्याय/पद खोलें; चुनी गई verse range अध्याय पर highlight होती है
 - `/languages/` पर स्वतंत्र बाहरी भाषा और Bible-version resources की निर्देशिका; बाहरी पाठ यहीं कॉपी या re-host नहीं किया जाता
 - `/embed/` पर Passage Finder का responsive iframe code बनाएँ, ताकि दूसरी वेबसाइट इसे दिखा सके
+- `/study/` पर Hindi Bible Study Center: सात मौलिक हिंदी अध्ययन लेख, searchable article library, 16-topic FAQ, प्रिंट योग्य worksheets, private Prayer Journal, private Reflection, public free-video resource links, original visual gallery और shareable community resources
 - PWA/offline fallback और अपडेट किया गया offline ZIP (इसमें पुस्तक-अध्याय निर्देशिका, Quick Reader, Transliteration, Passage Finder, language directory और Embed Builder शामिल हैं)
 - मोबाइल-अनुकूल स्थिर HTML वेबसाइट
 
@@ -55,7 +56,7 @@
 
 ## Build-time quality checks
 
-Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,321 HTML files, और sitemap के 1,320 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
+Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,337 HTML files, और sitemap के 1,336 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
 
 ## Website footer
 
@@ -71,7 +72,8 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-books-index.py` creates a static, searchable 66-book / 1,189-chapter directory with direct chapter links, Old/New Testament filters and print layout; build validation checks every chapter target before publishing.
 - `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text. The resume record stays on the same browser/device and is not cloud-synced.
 - `add-hindibible-org-features.py` adds an on-device Unicode-to-Roman Hindi transliteration tool, English/Hindi Bible reference parser with verse-range highlighting, a language/version directory and an embeddable passage finder. It patches navigation code only; existing Bible verses are not changed.
-- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory, reader, transliteration, passage, language-directory and embed pages, then verifies archive integrity and required files.
+- `add-hindibiblestudy-com-features.py` adds 16 original Hindi Bible Study Center pages, including seven long-form articles, a searchable article directory, FAQ, printable worksheets, local-only private prayer/reflection journals, a public-video link directory, an original visual gallery and shareable study resources. It does not copy the reference site's articles, photographs, videos, testimonies, paid membership system or account features.
+- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory, reader, transliteration, passage, language-directory, embed and 16 Study Center pages, then verifies archive integrity and required files.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
 - Third-party recorded audio, live radio and videos are linked to their official providers; they are not copied or re-hosted. Browser-native text-to-speech remains available on local chapter pages.
@@ -98,3 +100,20 @@ This site implements the transferable reader utilities as original features:
 - An external language/version directory provides links to separate resources.
 
 It does not copy HindiBible.org's Bible text, transliteration corpus, font files, site code, styles, images or audio. The local site uses Unicode Hindi, so legacy font installation is not required on supported modern browsers. Browser-native text-to-speech is a device voice, not WCOI's recorded narration. Side-by-side alternate translation text is not locally combined until the exact corpus and redistribution rights have been verified. External language/version links lead to independent providers and their own terms.
+
+
+## HindiBibleStudy.com feature comparison
+
+The [Hindi Bible Study — The Good Cross](https://www.hindibiblestudy.com/) reference presents articles, free and premium video areas, a photo gallery, downloadable tracts, FAQs, testimonies, beliefs, community and a talent hub. It also exposes account and paid video-package features.
+
+This project adds an original, free-first study resource center rather than cloning that ministry:
+- Seven original Hindi long-form study articles with local chapter references and a searchable article catalogue.
+- A Hindi FAQ covering reading, translation boundaries, privacy, offline access, study tools and external content.
+- Three print-ready worksheets for passage observation, weekly reading and prayer/reflection.
+- Browser-local private Prayer Journal and private Reflection notes with text export; no account or server upload.
+- A directory linking to a public free-video page and a public playlist, while identifying the third-party provider; premium/paywalled areas are not replicated.
+- An original CSS visual-study gallery and a community resource page that reuses the site's shareable chapter playlists, embed builder and verse-card tool.
+
+The project does not copy the reference site's copyrighted article text, photos, video assets, PDF/gospel tracts, testimonials, logo, private community, account system, payment details or premium membership. It does not invent public testimonials. Personal prayer and reflection entries stay in the same browser/device and can be lost when browser storage is cleared; users should avoid entering highly sensitive information.
+
+These original pages are a content and study-resource expansion. They do not guarantee Google rankings or traffic. Search Console sitemap submission and indexing/performance measurement still require authorized access to the correct property.
