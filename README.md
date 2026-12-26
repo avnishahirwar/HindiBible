@@ -1,22 +1,35 @@
 # पवित्र बाइबिल — संपूर्ण हिंदी बाइबिल
 
-यह स्वतंत्र हिंदी बाइबिल रीडर वेबसाइट है। यह Friendly Calculator से अलग repository है।
+यह Friendly Calculator से पूरी तरह अलग हिंदी बाइबिल वेबसाइट और स्वतंत्र GitHub repository है।
 
-## सामग्री
+## लाइव वेबसाइट
+
+**https://hindi-bible.pages.dev/**
+
+यह वेबसाइट Cloudflare Pages पर प्रकाशित है। Cloudflare Pages इस repository से `hindi-bible-site.zip` पढ़ता है, उसे extract करता है और production website को deploy करता है। GitHub Pages का उपयोग नहीं किया जाता, क्योंकि GitHub खाते का default Pages domain Friendly Calculator से जुड़ा है।
+
+## सामग्री और सुविधाएँ
+
 - 66 पुस्तकें — 39 पुराना नियम और 27 नया नियम
 - 1,189 अध्याय और 31,102 पद
 - हिंदी में पुस्तक/अध्याय नेविगेशन और पूरी बाइबिल में खोज
-- बुकमार्क, पिछला पढ़ा अध्याय, फ़ॉन्ट आकार, पद कॉपी और प्रिंट
+- बुकमार्क और पिछला पढ़ा अध्याय
+- फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
 - मोबाइल-अनुकूल स्थिर HTML वेबसाइट
 
-## Deployment की स्थिति
-यह repository अभी प्रारंभिक सेटअप में है। वेबसाइट ZIP और GitHub Pages workflow जोड़ने के बाद deployment होगा।
+## तकनीकी व्यवस्था
 
-अपलोड के लिए तैयार ZIP को repository root में `hindi-bible-site.zip` नाम से रखें। इसके बाद `.github/workflows/deploy.yml` जोड़ें। GitHub Actions workflow ZIP को extract करके GitHub Pages पर deploy करेगा।
-
-लक्षित URL (सफल deployment के बाद): https://avnishahirwar.github.io/HindiBible/
+- Source repository: https://github.com/avnishahirwar/HindiBible
+- Hosting: Cloudflare Pages
+- Cloudflare Pages project: `hindi-bible`
+- Production domain: https://hindi-bible.pages.dev/
+- Production branch: `main`
+- Build: `hindi-bible-site.zip` extract करके `dist/` में प्रकाशित करना
+- Build के दौरान HTML canonical URLs, Open Graph URLs और sitemap को live domain पर सेट किया जाता है।
+- किसी भी नए GitHub commit पर Cloudflare Pages production deployment अपने आप चलता है।
 
 ## पाठ स्रोत और श्रेय
+
 पाठ उपयोगकर्ता द्वारा उपलब्ध कराए गए HHBD / Dharmasastra स्रोत से लिया गया है। पाठ के मूल शब्दों और विराम-चिह्नों को संपादकीय रूप से नहीं बदला गया। स्रोत की वेबसाइट, CSS, JavaScript, चित्र या ऑडियो कॉपी नहीं किए गए।
 
 - स्रोत: https://www.wordproject.org/
