@@ -21,8 +21,11 @@ replacements = [
 ]
 for old, new in replacements:
     if old not in text:
-        # Already patched is acceptable only if the desired static content exists.
-        if new not in text:
+        # A later canonical-URL normalization pass may already have changed only the href.
+        if new not in text and not (
+            'id="daily-open"' in old
+            and re.search(r'<a id="daily-open" href="[^"]*">पूरा अध्याय पढ़ें →</a>', text)
+        ):
             raise SystemExit("Daily page template changed; expected marker missing: " + old[:80])
     else:
         text = text.replace(old, new, 1)
