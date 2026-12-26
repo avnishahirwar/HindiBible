@@ -380,9 +380,21 @@ def is_external_url(value):
         return (parsed.hostname or "").lower() not in ("hindi-bible.pages.dev", "www.hindi-bible.pages.dev")
     return False
 
+APP_OUTBOUND_LINKS = {
+    "https://play.google.com/store/apps/developer?id=The+Love+Fellowship",
+    "https://www.freebiblesindia.in/bibleapps/index.html",
+}
+
 def get_href(attrs):
     m = re.search(r'\bhref\s*=\s*(["\'])(.*?)\1', attrs, re.I | re.S)
     return m.group(2) if m else ""
+
+def is_approved_app_link(target, attrs, href):
+    return (
+        target.relative_to(ROOT).as_posix() == "apps/index.html"
+        and bool(re.search(r'\bdata-external-approved\s*=\s*(["\'])true\1', attrs, re.I))
+        and href in APP_OUTBOUND_LINKS
+    )
 
 def remove_external_promotions():
     anchor_re = re.compile(r"<a\b([^>]*)>([\s\S]*?)</a\s*>", re.I)
@@ -400,7 +412,7 @@ def remove_external_promotions():
         def replace_anchor(match):
             nonlocal removed_links
             href = get_href(match.group(1))
-            if is_external_url(href):
+            if is_external_url(href) and not is_approved_app_link(target, match.group(1), href):
                 removed_links += 1
                 return ""
             return match.group(0)
@@ -538,7 +550,7 @@ def remove_external_promotions():
         # The site must not leave clickable links to other domains or external mail clients.
         external_count = 0
         for am in anchor_re.finditer(document):
-            if is_external_url(get_href(am.group(1))):
+            if is_external_url(get_href(am.group(1))) and not is_approved_app_link(target, am.group(1), get_href(am.group(1))):
                 external_count += 1
         if external_count:
             raise SystemExit("External navigation remains in " + str(target) + ": " + str(external_count))
@@ -642,6 +654,7 @@ def write_speed_headers():
   "use strict";
   function internalOnly(anchor){
     if(!anchor || !anchor.getAttribute) return true;
+    if(window.location.pathname==="/apps/" && anchor.dataset && anchor.dataset.externalApproved==="true") return true;
     var href=anchor.getAttribute("href")||"";
     if(!href || href.charAt(0)==="#" || href.charAt(0)==="/" || href.charAt(0)==="?") return true;
     if(/^mailto:|^tel:/i.test(href)) return false;
@@ -687,7 +700,7 @@ def validate():
     for target in html_files:
         content = target.read_text(encoding="utf-8")
         for am in re.finditer(r"<a\b([^>]*)>", content, flags=re.I):
-            if is_external_url(get_href(am.group(1))):
+            if is_external_url(get_href(am.group(1))) and not is_approved_app_link(target, am.group(1), get_href(am.group(1))):
                 no_external += 1
                 break
     if no_external:
