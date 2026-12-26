@@ -43,7 +43,8 @@ for name,desc,days in plans:
     (d/"index.html").write_text(page,encoding="utf-8")
     cards.append(f'<article class="feature-card"><h2><a href="/plans/{slug(name)}/">{name}</a></h2><p>{desc}</p></article>')
 index=f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>बाइबिल पठन योजनाएँ | हिंदी बाइबिल</title><meta name="description" content="प्रार्थना, यीशु के जीवन, शांति और आशा पर निःशुल्क हिंदी बाइबिल पठन योजनाएँ।"><link rel="canonical" href="https://hindi-bible.pages.dev/plans/"><meta property="og:title" content="बाइबिल पठन योजनाएँ"><meta property="og:description" content="हर दिन बाइबिल पढ़ने के लिए सरल योजनाएँ।"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/style.css"></head><body><main class="container"><p><a href="/">मुख्य पृष्ठ</a></p><h1>बाइबिल पठन योजनाएँ</h1><p>नियमित पठन की आदत बनाने के लिए सरल, निःशुल्क योजनाएँ। हर योजना में अध्याय का सीधा लिंक है।</p>{''.join(cards)}</main></body></html>'''
-(root/"plans").mkdir(exist_ok=True); (root/"plans"/"index.html").write_text(index,encoding="utf-8")
+(root/"plans").mkdir(exist_ok=True); index=index.replace("</body>",footer+"</body>")
+(root/"plans"/"index.html").write_text(index,encoding="utf-8")
 home=root/"index.html"
 if home.exists():
     s=home.read_text(encoding="utf-8")
