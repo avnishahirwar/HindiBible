@@ -29,3 +29,37 @@ if "वचन लोड हो रहा है" in text or '<p id="daily-fact">
     raise SystemExit("Daily page still contains empty crawler-facing content")
 page.write_text(text, encoding="utf-8")
 print("Daily page first-render text verified: verse, reflection, fact, word and quiz are present in HTML.")
+
+# Site-wide crawl and sharing hygiene: use one homepage URL and a site-owned
+# social preview image. Preserve existing page-specific OG metadata.
+from urllib.parse import urlparse
+
+og_image = "https://hindi-bible.pages.dev/assets/hindi-bible-social.svg"
+html_count = 0
+homepage_links_fixed = 0
+og_images_added = 0
+for html_path in sorted(root.rglob("*.html")):
+    source = html_path.read_text(encoding="utf-8")
+    before = source
+    source = source.replace('href="https://hindi-bible.pages.dev/index.html"', 'href="https://hindi-bible.pages.dev/"')
+    source = source.replace('href="/index.html"', 'href="/"')
+    if source != before:
+        homepage_links_fixed += 1
+    if 'property="og:image"' not in source:
+        tag = '<meta property="og:image" content="' + og_image + '">'
+        if "</head>" not in source:
+            raise SystemExit("HTML page head missing while adding social preview: " + str(html_path))
+        source = source.replace("</head>", tag + "</head>", 1)
+        og_images_added += 1
+    if 'name="twitter:card"' not in source:
+        tag = '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + og_image + '">'
+        source = source.replace("</head>", tag + "</head>", 1)
+    if source != before:
+        html_path.write_text(source, encoding="utf-8")
+    html_count += 1
+if html_count < 1300:
+    raise SystemExit("Unexpectedly few HTML pages received site-wide SEO hygiene: " + str(html_count))
+asset = root / "assets" / "hindi-bible-social.svg"
+if not asset.exists() or asset.stat().st_size < 300:
+    raise SystemExit("Site-owned Open Graph image missing or too small.")
+print("SEO hygiene verified: " + str(html_count) + " HTML pages checked; " + str(homepage_links_fixed) + " pages had homepage links normalized; " + str(og_images_added) + " missing Open Graph images added; Twitter large-image metadata and canonical homepage links normalized.")
