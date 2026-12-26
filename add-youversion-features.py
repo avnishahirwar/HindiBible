@@ -177,6 +177,7 @@ sitemap=ROOT/"sitemap.xml"
 if sitemap.exists():
     tree=ET.parse(sitemap); root=tree.getroot()
     namespace=root.tag[1:].split("}")[0] if root.tag.startswith("{") else ""
+    if namespace: ET.register_namespace("",namespace)
     def qname(local):
         return f"{{{namespace}}}{local}" if namespace else local
     url_nodes=[el for el in root.iter() if el.tag.split("}")[-1]=="url"]
