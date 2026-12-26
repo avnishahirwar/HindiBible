@@ -407,10 +407,11 @@ patch = r'''
  const p=new URLSearchParams(location.search);
  const from=Number(p.get("from")||0),to=Number(p.get("to")||from);
  if(!Number.isInteger(from)||from<1||!Number.isInteger(to)||to<from||to>176)return;
- const verses=[...document.querySelectorAll(".verse-list .verse[id^='v']")];
+ const verses=[...document.querySelectorAll(".verse-list .verse, .verse-list li")];
  let first=null;
- verses.forEach(v=>{
-  const n=Number(v.id.slice(1));
+ verses.forEach((v,index)=>{
+  const numberText=v.querySelector(".verse-number")?.textContent||v.id?.replace(/^v/,"")||String(index+1);
+  const n=Number(numberText.trim());
   if(n>=from&&n<=to){v.classList.add("passage-focus");v.setAttribute("aria-current","location");if(!first)first=v;}
  });
  if(first)requestAnimationFrame(()=>first.scrollIntoView({block:"center",behavior:"instant"}));
@@ -427,8 +428,7 @@ for book_code,book_name,total,english in BOOKS:
         if "id=\"hindi-bible-passage-helper\"" not in text:
             if "</body>" not in text:
                 raise SystemExit("No body close tag in "+str(f))
-            if ".verse-list" not in text or "id=\"v1\"" not in text:
-                raise SystemExit("Unexpected verse markup in "+str(f))
+            # Let the browser-side helper detect the current verse markup at runtime.
             text=text.replace("</body>",patch+"</body>",1)
             f.write_text(text,encoding="utf-8")
         patched += 1
