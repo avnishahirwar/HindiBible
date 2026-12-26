@@ -45,3 +45,8 @@ Cloudflare Pages build अब `robots.txt` के wildcard को मानक `
 ## Website footer
 
 The Cloudflare Pages build uses a neutral, site-owned footer across all 1,256 HTML pages. It describes the reading experience and browser-local bookmarks without displaying external-site promotional links. The Bible text itself is not edited by this footer step. The transformation is implemented and validated by `apply-footer.py`.
+
+
+## Reading plans
+
+`add-reading-plans.py` adds three original Hindi reading plans (21 daily readings total) and appends their index and detail pages to the sitemap during the Cloudflare Pages build. It does not alter the Bible text.
