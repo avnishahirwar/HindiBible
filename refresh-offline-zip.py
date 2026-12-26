@@ -33,8 +33,24 @@ with ZipFile(archive, "r") as zf:
         "passage/index.html",
         "languages/index.html",
         "embed/index.html",
+        "study/index.html",
+        "study/articles/index.html",
+        "study/articles/how-to-study-the-bible/index.html",
+        "study/articles/read-the-bible-in-context/index.html",
+        "study/articles/prayer-in-daily-life/index.html",
+        "study/articles/faith-in-hard-times/index.html",
+        "study/articles/forgiveness-and-reconciliation/index.html",
+        "study/articles/wisdom-for-decisions/index.html",
+        "study/articles/build-a-bible-reading-habit/index.html",
+        "study/faq/index.html",
+        "study/worksheets/index.html",
+        "study/prayer-journal/index.html",
+        "study/reflection/index.html",
+        "study/videos/index.html",
+        "study/gallery/index.html",
+        "study/community/index.html",
     }
     missing = required - names
     if missing:
         raise SystemExit("Offline ZIP missing required files: " + ", ".join(sorted(missing)))
-print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader and hindibible.org-inspired tools verified.")
+print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader, transliteration and Hindi Bible Study Center verified.")
