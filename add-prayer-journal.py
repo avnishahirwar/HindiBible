@@ -58,7 +58,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 </nav></header>
 <main id="main">
 <p class="eyebrow">निजी अध्ययन · केवल इस डिवाइस पर</p>
-<h1>प्रार्थना जर्नल</h1>
+<h1 id="hindi-prayer-journal">प्रार्थना जर्नल</h1>
 <p>अपनी प्रार्थनाएँ, धन्यवाद, चिंताएँ और बाइबिल मनन यहाँ लिखें। प्रविष्टियाँ इसी ब्राउज़र के स्थानीय storage में रहेंगी; इस पेज पर कोई account या server upload नहीं है।</p>
 <section class="panel" aria-labelledby="new-entry-title">
 <h2 id="new-entry-title">नई प्रविष्टि</h2>
@@ -88,7 +88,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 </section>
 <p class="note"><strong>गोपनीयता:</strong> यह जर्नल आपके इस ब्राउज़र/डिवाइस में रहता है। Browser data साफ़ करने या डिवाइस बदलने पर प्रविष्टियाँ मिट सकती हैं। नियमित रूप से JSON बैकअप डाउनलोड करके सुरक्षित रखें। साझा डिवाइस पर निजी जानकारी न लिखें।</p>
 </main>
-<footer><a href="/">मुखपृष्ठ</a> · <a href="/privacy/">गोपनीयता</a> · <a href="/contact/">संपर्क</a></footer>
+<footer class="site-footer"><div class="footer-inner"><div><strong>पवित्र बाइबिल — हिंदी</strong><p>इस वेबसाइट पर पवित्र बाइबिल का पाठ सरल और सुविधाजनक रूप में उपलब्ध है। मूल पदों के शब्दों और विराम-चिह्नों में कोई संपादकीय बदलाव नहीं किया गया है।</p></div><div><p>यह डिजिटल संस्करण बाइबिल पठन और अध्ययन को सहज बनाने के उद्देश्य से प्रस्तुत किया गया है। किसी पद को उद्धृत या साझा करते समय उसका पूरा संदर्भ अवश्य दें।</p><p class="footer-small">आपकी पढ़ने की प्रगति और बुकमार्क केवल इसी ब्राउज़र में स्थानीय रूप से सहेजे जाते हैं।</p></div></div></footer>
+<script src="/assets/internal-only.js" defer></script>
 <script>
 (function(){
 "use strict";
