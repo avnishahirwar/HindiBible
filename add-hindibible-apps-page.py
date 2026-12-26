@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Add an original, factual Hindi Bible app and offline access directory."""
+# Re-run after prepare-adsense-ready.py: that builder regenerates /about/ from its legal-page template.
 from pathlib import Path
 import sys
 import re
