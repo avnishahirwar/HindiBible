@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add Indian Hindi hi-IN setup guidance to the local audio help page."""
+"""Add Indian Hindi hi-IN setup guidance to the local audio help page after legal-page generation."""
 from pathlib import Path
 import sys
 
