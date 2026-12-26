@@ -688,6 +688,31 @@ def write_speed_headers():
     print("Performance headers and dynamic internal-link guard generated.")
 
 
+
+def ensure_ads_txt():
+    """Add the site owner's supplied Google AdSense seller declaration without removing other sellers."""
+    ads_path = ROOT / "ads.txt"
+    existing = ads_path.read_text(encoding="utf-8").splitlines() if ads_path.exists() else []
+    target = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
+    retained = []
+    found = False
+    for line in existing:
+        if line.strip() == target:
+            if not found:
+                retained.append(target)
+                found = True
+            continue
+        retained.append(line.rstrip())
+    if not found:
+        while retained and retained[-1] == "":
+            retained.pop()
+        retained.append(target)
+    ads_path.write_text("\\n".join(retained).rstrip() + "\\n", encoding="utf-8")
+    final_lines = ads_path.read_text(encoding="utf-8").splitlines()
+    if final_lines.count(target) != 1:
+        raise SystemExit("ads.txt must contain exactly one copy of the supplied AdSense seller declaration.")
+    print("ads.txt verified: supplied Google AdSense seller declaration appears exactly once; existing seller entries preserved.")
+
 def normalize_sitemap():
     """Rebuild a minimal, standards-compliant XML sitemap from validated absolute URLs."""
     sitemap_path = ROOT / "sitemap.xml"
@@ -823,6 +848,11 @@ def validate():
         raise SystemExit("Third-party brand/video promotion remains on the homepage.")
     if not (ROOT / "_headers").exists() or not (ROOT / "assets" / "internal-only.js").exists():
         raise SystemExit("Performance headers or link guard missing.")
+    ads_path = ROOT / "ads.txt"
+    ads_lines = ads_path.read_text(encoding="utf-8").splitlines() if ads_path.exists() else []
+    supplied_seller = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
+    if ads_lines.count(supplied_seller) != 1:
+        raise SystemExit("ads.txt must contain the supplied Google AdSense seller declaration exactly once.")
     print("AdSense-readiness validation passed: " + str(len(html_files)) + " HTML pages, " + str(sitemap_count) + " sitemap URLs, 9 policy pages, zero external clickable links.")
 
 def main():
@@ -833,6 +863,7 @@ def main():
     remove_homepage_brand_promotion()
     add_homepage_policy_block()
     add_sitemap_entries()
+    ensure_ads_txt()
     normalize_sitemap()
     write_speed_headers()
     remove_external_promotions()
