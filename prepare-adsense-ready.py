@@ -402,7 +402,7 @@ def remove_external_promotions():
             href = get_href(match.group(1))
             if is_external_url(href):
                 removed_links += 1
-                return '<span class="internal-resource-label">' + match.group(2) + '</span>'
+                return ""
             return match.group(0)
 
         document = anchor_re.sub(replace_anchor, document)
@@ -410,7 +410,7 @@ def remove_external_promotions():
         def replace_script(match):
             nonlocal removed_scripts
             attrs, entire = match.group(1), match.group(0)
-            src_match = re.search(r'\bsrc\s*=\s*(["\\'])(.*?)\\1', attrs, re.I | re.S)
+            src_match = re.search(r"""\bsrc\s*=\s*(["'])(.*?)\1""", attrs, re.I | re.S)
             src = src_match.group(2) if src_match else ""
             if is_external_url(src):
                 removed_scripts += 1
@@ -572,7 +572,7 @@ def add_footer_navigation():
                 inserted += 1
         if 'class="internal-only.js"' in document:
             document = document.replace('class="internal-only.js"', 'class="internal-link-guard"')
-        document = document.replace("</head>", '<style>.footer-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dce4ee);font-size:.92rem}.footer-links a{color:inherit}.internal-resource-label{color:inherit}.image-description{display:inline-block}</style></head>', 1) if ".footer-links{" not in document else document
+        document = document.replace("</head>", '<style>.footer-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dce4ee);font-size:.92rem}.footer-links a{color:inherit}.image-description{display:inline-block}</style></head>', 1) if ".footer-links{" not in document else document
         target.write_text(document, encoding="utf-8")
     print("First-party policy/navigation footer added to " + str(inserted) + " pages.")
 
@@ -645,9 +645,7 @@ def write_speed_headers():
   document.addEventListener("DOMContentLoaded",function(){
     document.querySelectorAll("a[href]").forEach(function(anchor){
       if(!internalOnly(anchor)){
-        anchor.removeAttribute("href");
-        anchor.setAttribute("aria-disabled","true");
-        anchor.classList.add("internal-resource-label");
+        anchor.remove();
       }
     });
   });
