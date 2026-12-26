@@ -243,6 +243,161 @@ if 'class="section donation-home-cta"' not in homepage_text:
         raise SystemExit("Homepage insertion point missing; refusing to append donation CTA outside main.")
     homepage.write_text(homepage_text, encoding="utf-8")
 
+
+# Add optional monthly/yearly supporter memberships. Bible reading remains free for everyone.
+about_html = about_page.read_text(encoding="utf-8")
+membership_section = r'''
+<section class="section" id="subscribe" aria-labelledby="subscribe-title">
+  <div class="panel">
+    <p class="eyebrow">वैकल्पिक सहयोगी सदस्यता</p>
+    <h2 id="subscribe-title">हिंदी बाइबिल के सहयोगी बनें</h2>
+    <p>यह सदस्यता वेबसाइट के रखरखाव और विकास के लिए स्वैच्छिक आर्थिक सहयोग है। बाइबिल का मूल पाठ, सभी अध्याय और सामान्य पठन हमेशा निःशुल्क रहेंगे। किसी भी पद, अध्याय या सामान्य सुविधा के लिए भुगतान आवश्यक नहीं है।</p>
+    <label for="supporter-plan">मासिक या वार्षिक सहयोग योजना चुनें</label>
+    <select id="supporter-plan" name="supporter-plan">
+      <optgroup label="मासिक सहयोग">
+        <option value="monthly-51">सहयोगी — ₹51 / माह</option>
+        <option value="monthly-101" selected>साथी — ₹101 / माह</option>
+        <option value="monthly-251">संरक्षक — ₹251 / माह</option>
+        <option value="monthly-501">विशेष संरक्षक — ₹501 / माह</option>
+      </optgroup>
+      <optgroup label="वार्षिक सहयोग">
+        <option value="yearly-501">वार्षिक सहयोगी — ₹501 / वर्ष</option>
+        <option value="yearly-1001">वार्षिक साथी — ₹1,001 / वर्ष</option>
+        <option value="yearly-2501">वार्षिक संरक्षक — ₹2,501 / वर्ष</option>
+        <option value="yearly-5001">वार्षिक विशेष संरक्षक — ₹5,001 / वर्ष</option>
+      </optgroup>
+    </select>
+    <p><button type="button" class="btn" id="start-supporter-subscription">सदस्यता और सुरक्षित भुगतान शुरू करें</button></p>
+    <p id="supporter-subscription-status" class="note" role="status" aria-live="polite">भुगतान गेटवे की आधिकारिक सेटिंग पूरी होने के बाद सदस्यता शुरू की जा सकेगी।</p>
+    <div id="supporter-cancel-panel" hidden>
+      <h3>अपनी सदस्यता प्रबंधित करें</h3>
+      <p>इस डिवाइस/ब्राउज़र में शुरू की गई सदस्यता को भुगतान अवधि के अंत में बंद करने का अनुरोध कर सकते हैं।</p>
+      <button type="button" class="btn" id="cancel-supporter-subscription">अगली अवधि से सदस्यता बंद करें</button>
+      <p id="supporter-cancel-status" class="note" role="status" aria-live="polite"></p>
+    </div>
+    <h3>भुगतान और नवीनीकरण की जानकारी</h3>
+    <ul class="list">
+      <li>भुगतान Razorpay के सुरक्षित hosted checkout पर होगा; कार्ड/UPI विवरण इस वेबसाइट पर दर्ज नहीं होंगे।</li>
+      <li>आप चुनी गई मासिक या वार्षिक राशि और recurring mandate को भुगतान ऐप में जाँचकर स्वयं अधिकृत करेंगे।</li>
+      <li>योजना अधिकतम 120 बिलिंग चक्रों के बाद समाप्त होगी; जारी रखने के लिए नई सदस्यता की आवश्यकता होगी।</li>
+      <li>सदस्यता स्वैच्छिक है। आप अगली अवधि से पहले रद्द करने का अनुरोध कर सकते हैं; आपके बैंक/UPI ऐप में mandate रद्द करने का विकल्प भी उपलब्ध हो सकता है।</li>
+      <li>यह वेबसाइट किसी 80G कर-छूट, धर्मार्थ संस्था की मान्यता या tax-deduction receipt का दावा नहीं करती।</li>
+      <li>वेबसाइट आपसे UPI PIN, OTP, कार्ड PIN या बैंक पासवर्ड कभी नहीं माँगेगी।</li>
+    </ul>
+  </div>
+</section>
+<script>
+(() => {
+  const select = document.getElementById("supporter-plan");
+  const start = document.getElementById("start-supporter-subscription");
+  const status = document.getElementById("supporter-subscription-status");
+  const cancelPanel = document.getElementById("supporter-cancel-panel");
+  const cancel = document.getElementById("cancel-supporter-subscription");
+  const cancelStatus = document.getElementById("supporter-cancel-status");
+  if (!select || !start || !status || !cancelPanel || !cancel || !cancelStatus) return;
+
+  const storageKey = "hindiBibleSupporterSubscriptionV1";
+  function getSaved() {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (value && /^sub_[A-Za-z0-9]+$/.test(value.id || "") && /^[a-f0-9]{64}$/.test(value.token || "")) return value;
+    } catch (_) {}
+    return null;
+  }
+  function showSaved() {
+    cancelPanel.hidden = !getSaved();
+  }
+
+  start.addEventListener("click", async () => {
+    start.disabled = true;
+    status.textContent = "सुरक्षित सदस्यता लिंक तैयार हो रही है…";
+    try {
+      const response = await fetch("/api/subscriptions/create", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ planKey: select.value })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.checkoutUrl || !result.subscriptionId || !result.cancelToken) {
+        throw new Error(result.error || "सदस्यता लिंक अभी उपलब्ध नहीं है।");
+      }
+      localStorage.setItem(storageKey, JSON.stringify({
+        id: result.subscriptionId,
+        token: result.cancelToken,
+        plan: result.plan && result.plan.display ? result.plan.display : select.value
+      }));
+      status.textContent = "अब Razorpay के सुरक्षित भुगतान पेज पर जा रहे हैं।";
+      window.location.assign(result.checkoutUrl);
+    } catch (error) {
+      status.textContent = error && error.message ? error.message : "अभी सदस्यता शुरू नहीं हो सकी।";
+      start.disabled = false;
+    }
+  });
+
+  cancel.addEventListener("click", async () => {
+    const saved = getSaved();
+    if (!saved) {
+      cancelStatus.textContent = "इस ब्राउज़र में सदस्यता प्रबंधन विवरण उपलब्ध नहीं हैं।";
+      showSaved();
+      return;
+    }
+    cancel.disabled = true;
+    cancelStatus.textContent = "रद्द करने का अनुरोध भेजा जा रहा है…";
+    try {
+      const response = await fetch("/api/subscriptions/cancel", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ subscriptionId: saved.id, cancelToken: saved.token })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "रद्द करने का अनुरोध पूरा नहीं हुआ।");
+      cancelStatus.textContent = result.message || "सदस्यता रद्द करने का अनुरोध दर्ज हुआ।";
+      localStorage.removeItem(storageKey);
+      showSaved();
+    } catch (error) {
+      cancelStatus.textContent = error && error.message ? error.message : "रद्द करने का अनुरोध पूरा नहीं हो सका।";
+      cancel.disabled = false;
+    }
+  });
+
+  showSaved();
+})();
+</script>
+'''
+if 'id="subscribe"' not in about_html:
+    if "</main>" not in about_html:
+        raise SystemExit("About page main element missing; refusing unsafe membership insertion.")
+    about_html = about_html.replace("</main>", membership_section + "\n</main>", 1)
+    about_page.write_text(about_html, encoding="utf-8")
+else:
+    if 'id="start-supporter-subscription"' not in about_html or '/api/subscriptions/create' not in about_html:
+        raise SystemExit("Existing membership section is incomplete; refusing to overwrite it.")
+
+# Add a separate navigation entry for subscription while preserving existing items.
+for page in sorted(root.rglob("*.html")):
+    page_text = page.read_text(encoding="utf-8")
+    if 'class="main-nav"' in page_text and 'href="/about/#subscribe"' not in page_text:
+        page_text = re.sub(
+            r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
+            lambda m: m.group(1) + m.group(2) + '<a href="/about/#subscribe">सदस्यता</a>' + m.group(3),
+            page_text, count=1, flags=re.I | re.S
+        )
+        page.write_text(page_text, encoding="utf-8")
+
+apps_html = out.read_text(encoding="utf-8")
+if 'href="/about/#subscribe"' not in apps_html:
+    apps_html = apps_html.replace(
+        '<a href="/about/#donate">दान करें</a></nav>',
+        '<a href="/about/#donate">दान करें</a><a href="/about/#subscribe">सदस्यता</a></nav>'
+    )
+    out.write_text(apps_html, encoding="utf-8")
+
+homepage_text = homepage.read_text(encoding="utf-8")
+if 'class="section supporter-home-cta"' not in homepage_text:
+    supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/about/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
+    homepage_text = homepage_text.replace("</main>", supporter_cta + "</main>", 1)
+    homepage.write_text(homepage_text, encoding="utf-8")
+
 # Build-time safeguards: no placeholder payment destination and no active payment button without setup.
 final_about = about_page.read_text(encoding="utf-8")
 if final_about.count('id="donate"') != 1:
