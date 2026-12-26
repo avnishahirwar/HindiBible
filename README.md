@@ -22,6 +22,8 @@
 - /verse-cards/ पर वचन को पांच डिजाइन थीम और तीन आकारों में PNG इमेज बनाना, डाउनलोड करना और समर्थित फोन पर साझा करना
 - ब्राउज़र की उपलब्ध हिंदी आवाज़ से पढ़कर सुनना; यह रिकॉर्डेड ऑडियो स्ट्रीम नहीं है
 - बुकमार्क और पिछला पढ़ा अध्याय ब्राउज़र में स्थानीय रूप से सहेजना
+- प्रत्येक पद पर निजी नोट और रंगीन हाईलाइट; नोट/हाईलाइट इसी डिवाइस पर सहेजें और JSON बैकअप डाउनलोड/रीस्टोर करें
+- मोबाइल पर अध्याय बदलने के लिए बाएँ/दाएँ swipe; reader से अलग टैब में Free Bibles India का Indian Revised Version audio/parallel text खोलें। बाहरी audio/text उसी provider पर रहता है
 - फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
 - `/books/` पर सभी 66 पुस्तकों और 1,189 अध्यायों की खोजने योग्य, फ़िल्टर करने योग्य निर्देशिका; हर अध्याय का सीधा लिंक और प्रिंट विकल्प
 - `/reader/` पर Quick Reader: पुस्तक/अध्याय dropdown, पिछला/अगला अध्याय और इसी ब्राउज़र में पिछला पढ़ा अध्याय जारी रखें
@@ -53,6 +55,10 @@
 - हिंदी उपयोग शर्तें: https://wordproject.org/bibles/resources/languages/hindi/1-disclaimer.htm
 
 पाठ के पुनर्वितरण और किसी व्यावसायिक/विज्ञापन उपयोग से पहले स्रोत की वर्तमान शर्तें जाँचें। ऑडियो का उपयोग नहीं किया गया है; Wordproject की शर्तों के अनुसार उसके ऑडियो के लिए अलग गैर-लाभकारी प्रतिबंध हैं।
+
+## Free Bibles India reader comparison
+
+The chapter reader adds private verse notes/highlights, JSON export/restore, mobile swipe navigation and a chapter-specific external Indian Revised Version (IRV) audio/parallel-reading link. The IRV reader remains hosted by Free Bibles India / its media provider; no text, audio files, scripts, stylesheets or images are copied or re-hosted. The existing local Bible corpus remains the WordProject HHBD/Dharmasastra text, not IRV. A site-owned Open Graph preview image is applied to HTML pages, and root homepage links are normalized to the single canonical homepage URL.
 
 ## Build-time quality checks
 
@@ -169,9 +175,9 @@ The public [UECF Hindi Bible reader](https://www.uecf.net/hindibible/) provides 
 - Book and chapter scoped search, reusing the existing local search index.
 - English and Romanized book-name aliases alongside Hindi names and numeric book codes.
 - Browser-local favorite-book controls and Old/New Testament/Favorites filters in the Books directory and Quick Reader.
-- A tap/click verse action sheet to copy a verse, copy its reference or share it using native device sharing where supported. Existing copy controls, chapter bookmark, progress resume, print, TTS, full-Bible search and offline reading remain in place.
+- A tap/click verse action sheet to copy a verse, copy its reference, share it, add a private browser-local note or highlight the verse. Notes and highlights can be exported/imported as a JSON backup; a mobile swipe gesture navigates between chapters. Each chapter also links to the matching Free Bibles India Indian Revised Version (IRV) audio/parallel reader in a new tab.
 
-Preferences and favorite-book selections stay in browser localStorage; no account or server profile was added. The new reader layer does not copy UECF's markup, CSS, scripts, fonts, logos, Bible text or media. The Bible version/language selector remains a directory of independent external resources rather than an in-place parallel-translation engine: the project currently publishes one local Hindi Bible text corpus, and additional text versions require verified redistribution rights.
+Preferences, favorite-book selections, verse notes and highlights stay in browser localStorage; no account or server profile was added. JSON backups are user-initiated and remain on the user's device until they choose to download or restore them. The new reader layer does not copy UECF or Free Bibles India's markup, CSS, scripts, fonts, logos, Bible text or media. The IRV chapter/audio link opens the original external reader; this project still publishes one local Hindi Bible text corpus, and does not merge IRV text into the local corpus.
 
 These UI improvements are intended to improve reading usability and return visits. They do not guarantee Google ranking, indexing or traffic. Search Console submission and measured search performance remain separate verification steps.
 
