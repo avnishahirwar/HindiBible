@@ -169,7 +169,7 @@ for page in ROOT.rglob("*.html"):
         continue
     text=page.read_text(encoding="utf-8")
     if "HINDI-BIBLE-STUDY-TOOLS-V1" not in text and re.search(r"</body\s*>",text,re.I):
-        text=re.sub(r"</body\s*>",shared+"</body>",text,count=1,flags=re.I)
+        text=re.sub(r"</body\s*>",lambda match: shared+"</body>",text,count=1,flags=re.I)
         page.write_text(text,encoding="utf-8")
 
 # Append the new canonical pages to the existing sitemap, keeping previous URLs intact.
