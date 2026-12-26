@@ -604,11 +604,11 @@ function addAudioSpeedControl(){
  speedInput.setAttribute("aria-label","ऑडियो पढ़ने की गति");
  var speedOutput=document.createElement("output");
  speedOutput.htmlFor=speedInput.id;
- speedOutput.value=Number(speedInput.value).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"×";
+ speedOutput.value=Number(speedInput.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
  speedInput.addEventListener("input",function(){
   var speed=clamp(Number(speedInput.value)||1,.75,4);
   try{localStorage.setItem(AUDIO_SPEED_KEY,String(speed));}catch(e){}
-  speedOutput.value=speed.toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"×";
+  speedOutput.value=speed.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
  });
 
  var voiceLabel=document.createElement("label");
