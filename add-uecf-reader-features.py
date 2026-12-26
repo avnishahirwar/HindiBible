@@ -753,7 +753,7 @@ def main():
     # Add persistent controls to all chapter pages; never edit Bible verse text.
     pages = sorted(
         page for page in (ROOT / "bible").glob("[0-9][0-9]/*.html")
-        if re.fullmatch(r"\d{2}/\d+\.html", page.relative_to(ROOT).as_posix())
+        if re.fullmatch(r"\d{2}/\d+\.html", page.relative_to(ROOT / "bible").as_posix())
     )
     patched = 0
     for page in pages:
