@@ -249,6 +249,8 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
 .uecf-audio-speed input[type="range"]{width:min(260px,48vw);accent-color:var(--pref-link)}
 .uecf-audio-speed output{min-width:3.5em;font-weight:750;font-variant-numeric:tabular-nums}
 .uecf-audio-speed small{flex-basis:100%;color:var(--pref-muted)}
+.uecf-audio-speed select{max-width:100%;min-width:min(250px,100%);padding:8px 10px;border:1px solid var(--pref-line);border-radius:8px;background:var(--pref-bg);color:var(--pref-ink);font:inherit}
+.uecf-audio-speed .uecf-audio-voice-status{flex-basis:100%;font-weight:600}
 @media print {
  .uecf-reader-trigger,.uecf-reader-dialog,.uecf-reader-jump,.uecf-reader-book-tools,.uecf-verse-action-dialog {display:none!important;}
 }
@@ -539,52 +541,130 @@ function enhanceBooksDirectory(){
  update();
 }
 var AUDIO_SPEED_KEY="hindiBibleAudioSpeedV1";
+var AUDIO_VOICE_KEY="hindiBibleAudioVoiceHiINV1";
 function getAudioSpeed(){
  var saved=1;
  try{saved=Number(localStorage.getItem(AUDIO_SPEED_KEY)||"1");}catch(e){}
  return Number.isFinite(saved)?clamp(saved,.75,4):1;
 }
+function getHindiVoices(synth){
+ var voices=[];
+ try{voices=synth.getVoices()||[];}catch(e){}
+ return voices.filter(function(voice){return /^hi(?:[-_]|$)/i.test(String(voice.lang||""));}).sort(function(a,b){
+  var aIndia=/^hi[-_]IN$/i.test(a.lang||"")?0:1;
+  var bIndia=/^hi[-_]IN$/i.test(b.lang||"")?0:1;
+  if(aIndia!==bIndia)return aIndia-bIndia;
+  var aPreferred=/(google.*hindi|hindi.*india|swara|microsoft.*hindi)/i.test(a.name||"")?0:1;
+  var bPreferred=/(google.*hindi|hindi.*india|swara|microsoft.*hindi)/i.test(b.name||"")?0:1;
+  return aPreferred-bPreferred;
+ });
+}
+function audioVoiceKey(voice){
+ return voice.voiceURI||String(voice.name||"")+"::"+String(voice.lang||"");
+}
+function getSelectedHindiVoice(synth){
+ var voices=getHindiVoices(synth),saved="";
+ try{saved=localStorage.getItem(AUDIO_VOICE_KEY)||"";}catch(e){}
+ if(saved){
+  var selected=voices.find(function(voice){return audioVoiceKey(voice)===saved;});
+  if(selected)return selected;
+ }
+ return voices.find(function(voice){return /^hi[-_]IN$/i.test(voice.lang||"");})||voices[0]||null;
+}
+function setAudioVoiceStatus(status,voice){
+ if(!status)return;
+ if(!voice){
+  status.textContent="इस डिवाइस पर Hindi voice अभी उपलब्ध नहीं है। Android में Text-to-speech settings से Hindi (India) आवाज़ डाउनलोड/सक्रिय करें।";
+  return;
+ }
+ if(/^hi[-_]IN$/i.test(voice.lang||"")){
+  status.textContent="भारतीय हिंदी आवाज़ सक्रिय: "+voice.name+" ("+voice.lang+")";
+ }else{
+  status.textContent="hi-IN आवाज़ नहीं मिली; उपलब्ध Hindi आवाज़ fallback में उपयोग हो रही है: "+voice.name+" ("+voice.lang+")";
+ }
+}
 function addAudioSpeedControl(){
  var verses=document.querySelector(".verse-list");
  var synth=window.speechSynthesis;
- if(!verses||!synth||typeof synth.speak!=="function"||typeof window.SpeechSynthesisUtterance!=="function")return;
+ if(!verses||!synth||typeof synth.speak!=="function"||typeof synth.getVoices!=="function"||typeof window.SpeechSynthesisUtterance!=="function")return;
  if(document.querySelector("[data-hindi-audio-speed]"))return;
  var box=document.createElement("section");
  box.className="uecf-audio-speed";
  box.dataset.hindiAudioSpeed="";
- var label=document.createElement("label");
- label.htmlFor="hindiBibleAudioSpeed";
- label.textContent="ऑडियो गति";
- var input=document.createElement("input");
- input.type="range";
- input.id="hindiBibleAudioSpeed";
- input.min=".75";
- input.max="4";
- input.step=".25";
- input.value=String(getAudioSpeed());
- input.setAttribute("aria-label","ऑडियो पढ़ने की गति");
- var output=document.createElement("output");
- output.htmlFor=input.id;
- output.value=Number(input.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
- var help=document.createElement("small");
- help.textContent="0.75× से 4× तक चुनें। बदलाव अगले वाचन से लागू होगा; वास्तविक गति आपके फोन और उपलब्ध हिंदी आवाज़ पर निर्भर कर सकती है।";
- input.addEventListener("input",function(){
-  var speed=clamp(Number(input.value)||1,.75,4);
+ var speedLabel=document.createElement("label");
+ speedLabel.htmlFor="hindiBibleAudioSpeed";
+ speedLabel.textContent="ऑडियो गति";
+ var speedInput=document.createElement("input");
+ speedInput.type="range";
+ speedInput.id="hindiBibleAudioSpeed";
+ speedInput.min=".75";
+ speedInput.max="4";
+ speedInput.step=".25";
+ speedInput.value=String(getAudioSpeed());
+ speedInput.setAttribute("aria-label","ऑडियो पढ़ने की गति");
+ var speedOutput=document.createElement("output");
+ speedOutput.htmlFor=speedInput.id;
+ speedOutput.value=Number(speedInput.value).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"×";
+ speedInput.addEventListener("input",function(){
+  var speed=clamp(Number(speedInput.value)||1,.75,4);
   try{localStorage.setItem(AUDIO_SPEED_KEY,String(speed));}catch(e){}
-  output.value=speed.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"×";
+  speedOutput.value=speed.toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"×";
  });
- box.append(label,input,output,help);
+
+ var voiceLabel=document.createElement("label");
+ voiceLabel.htmlFor="hindiBibleAudioVoice";
+ voiceLabel.textContent="हिंदी आवाज़";
+ var voiceSelect=document.createElement("select");
+ voiceSelect.id="hindiBibleAudioVoice";
+ voiceSelect.setAttribute("aria-label","भारतीय हिंदी आवाज़ चुनें");
+ var autoOption=document.createElement("option");
+ autoOption.value="";
+ autoOption.textContent="स्वतः — भारतीय हिंदी (hi-IN)";
+ var voiceStatus=document.createElement("small");
+ voiceStatus.className="uecf-audio-voice-status";
+ function refreshHindiVoices(){
+  var voices=getHindiVoices(synth),saved="";
+  try{saved=localStorage.getItem(AUDIO_VOICE_KEY)||"";}catch(e){}
+  voiceSelect.replaceChildren(autoOption.cloneNode(true));
+  voices.forEach(function(voice){
+   var option=document.createElement("option");
+   option.value=audioVoiceKey(voice);
+   option.textContent=voice.name+" ("+voice.lang+")";
+   voiceSelect.append(option);
+  });
+  voiceSelect.value=saved&&voices.some(function(voice){return audioVoiceKey(voice)===saved;})?saved:"";
+  setAudioVoiceStatus(voiceStatus,getSelectedHindiVoice(synth));
+ }
+ voiceSelect.addEventListener("change",function(){
+  try{
+   if(voiceSelect.value)localStorage.setItem(AUDIO_VOICE_KEY,voiceSelect.value);
+   else localStorage.removeItem(AUDIO_VOICE_KEY);
+  }catch(e){}
+  setAudioVoiceStatus(voiceStatus,getSelectedHindiVoice(synth));
+ });
+ var help=document.createElement("small");
+ help.textContent="वाचन का locale भारतीय हिंदी (hi-IN) रहेगा। सूची में उपलब्ध भारतीय Hindi voices दिखती हैं; चुनी हुई आवाज़ इसी ब्राउज़र में सेव होगी।";
+ box.append(speedLabel,speedInput,speedOutput,voiceLabel,voiceSelect,help,voiceStatus);
  var host=document.querySelector(".reader-tools,.actions,.tools");
  if(host)host.append(box);
  else verses.parentNode.insertBefore(box,verses);
- if(!synth.__hindiBibleAudioSpeedPatched){
+
+ refreshHindiVoices();
+ if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",refreshHindiVoices);
+ if(!synth.__hindiBibleIndianHindiPatched){
   var originalSpeak=synth.speak;
   try{
    synth.speak=function(utterance){
-    try{if(utterance&&typeof utterance==="object")utterance.rate=getAudioSpeed();}catch(e){}
+    try{
+     if(utterance&&typeof utterance==="object"){
+      utterance.lang="hi-IN";
+      utterance.rate=getAudioSpeed();
+      utterance.voice=getSelectedHindiVoice(synth);
+     }
+    }catch(e){}
     return originalSpeak.call(synth,utterance);
    };
-   Object.defineProperty(synth,"__hindiBibleAudioSpeedPatched",{value:true,configurable:false});
+   Object.defineProperty(synth,"__hindiBibleIndianHindiPatched",{value:true,configurable:false});
   }catch(e){}
  }
 }
