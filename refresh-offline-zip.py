@@ -29,8 +29,12 @@ with ZipFile(archive, "r") as zf:
         "media/video/index.html",
         "books/index.html",
         "reader/index.html",
+        "transliteration/index.html",
+        "passage/index.html",
+        "languages/index.html",
+        "embed/index.html",
     }
     missing = required - names
     if missing:
         raise SystemExit("Offline ZIP missing required files: " + ", ".join(sorted(missing)))
-print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory and quick reader verified.")
+print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader and hindibible.org-inspired tools verified.")
