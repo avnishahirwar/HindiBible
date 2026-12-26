@@ -71,27 +71,6 @@ def ref_links(refs):
         '<a class="tag" href="'+escape(url,quote=True)+'">'+escape(label)+'</a>' for label,url in refs
     )+'</div>'
 
-SPEECH_SCRIPT = r'''(()=>{
-const speak=document.getElementById("speakArticle"),stop=document.getElementById("stopArticleSpeech"),status=document.getElementById("speechStatus");
-if(!speak||!stop)return;
-speak.addEventListener("click",()=>{
- if(!("speechSynthesis" in window)){status.textContent="इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।";return;}
- const text=document.getElementById("listenContent")?.innerText||"";
- if(!text.trim())return;
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="hi-IN";utterance.rate=0.92;
- utterance.onend=()=>status.textContent="पढ़ना पूरा हुआ।";
- utterance.onerror=()=>status.textContent="इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है।";
- status.textContent="डिवाइस की उपलब्ध हिंदी आवाज़ से पढ़ा जा रहा है…";
- window.speechSynthesis.speak(utterance);
-});
-stop.addEventListener("click",()=>{
- if("speechSynthesis" in window)window.speechSynthesis.cancel();
- status.textContent="पढ़ना रोक दिया गया।";
-});
-})();'''
-
 def render_article(kind, item, folder):
     path=f"/study/{folder}/{item['slug']}/"
     sections=''.join('<section class="section"><h2>'+escape(h)+'</h2>'+''.join('<p>'+escape(p)+'</p>' for p in paras)+'</section>' for h,paras in item["sections"])
@@ -100,16 +79,15 @@ def render_article(kind, item, folder):
     body=f'''<header class="hero"><p class="kicker">{escape(kind)} · हिंदी बाइबिल अध्ययन</p>
 <h1>{escape(item["title"])}</h1><p>{escape(item["intro"])}</p>
 <div class="meta">पठन समय: लगभग {max(3,round(wc/130))} मिनट · प्रकाशित: 26 दिसंबर 2026 · मौलिक अध्ययन सामग्री</div></header>
-<article class="article-card article-body" id="listenContent">{sections}
+<article class="article-card article-body">{sections}
 <section class="note"><strong>मनन का मुख्य विचार:</strong> {escape(item["summary"])}</section>
 <section><h2>संबंधित बाइबिल अध्याय</h2>{refs}</section>
-</article>
-<div class="actions no-print"><button id="speakArticle" type="button">डिवाइस की हिंदी आवाज़ से सुनें</button><button id="stopArticleSpeech" class="secondary" type="button">रोकें</button><button class="secondary" type="button" onclick="window.print()">प्रिंट / PDF</button><a class="btn secondary" href="/study/{folder}/">सभी {escape(kind)}</a><a class="btn" href="/study/worksheets/">अध्ययन कार्यपत्र</a></div>
-<p id="speechStatus" class="status no-print" role="status" aria-live="polite"></p>'''
+<div class="actions no-print"><a class="btn" href="/study/worksheets/">अध्ययन कार्यपत्र</a><button class="secondary" type="button" onclick="window.print()">प्रिंट / PDF</button><a class="btn secondary" href="/study/{folder}/">सभी {escape(kind)}</a></div>
+</article>'''
     schema={"@context":"https://schema.org","@type":"Article","headline":item["title"],"description":item["intro"],"datePublished":TODAY,"dateModified":TODAY,"inLanguage":"hi","wordCount":wc,"articleSection":kind,"mainEntityOfPage":{"@type":"WebPage","@id":BASE+path},"publisher":{"@type":"Organization","name":"पवित्र बाइबिल — हिंदी","url":BASE+"/"}}
     if wc<160:
         raise SystemExit("Content too short: "+item["slug"]+" ("+str(wc)+")")
-    write(Path("study")/folder/item["slug"]/"index.html",page(item["title"],item["intro"],path,body,schema,SPEECH_SCRIPT))
+    write(Path("study")/folder/item["slug"]/"index.html",page(item["title"],item["intro"],path,body,schema))
     return path
 
 def render_index(title, desc, path, items, folder, kind):
@@ -416,47 +394,9 @@ for folder,title,desc,items,kind in collections:
     render_index(title,desc,index_path,items,folder,kind)
     paths.append(index_path)
 
-
-# A curated verse-reference directory. It links to the existing Bible text and
-# deliberately does not duplicate the verse wording outside its source chapter.
-TOP_50_VERSES = [
-("उत्पत्ति 1:1","सृष्टि",1,1,1),("उत्पत्ति 1:27","मानव गरिमा",1,1,27),
-("भजन संहिता 23:1","भरोसा",19,23,1),("भजन संहिता 27:1","साहस",19,27,1),("भजन संहिता 46:1","संकट में सहायता",19,46,1),
-("भजन संहिता 119:105","मार्गदर्शन",19,119,105),("नीतिवचन 3:5","भरोसा",20,3,5),("नीतिवचन 3:6","मार्गदर्शन",20,3,6),
-("यशायाह 40:31","नई सामर्थ",23,40,31),("यशायाह 41:10","साहस",23,41,10),("यिर्मयाह 29:11","आशा",24,29,11),
-("मत्ती 5:9","मेल-मिलाप",40,5,9),("मत्ती 6:33","प्राथमिकताएँ",40,6,33),("मत्ती 11:28","विश्राम",40,11,28),("मत्ती 28:19","सेवा",40,28,19),
-("मरकुस 10:45","सेवा",41,10,45),("लूका 1:37","भरोसा",42,1,37),("यूहन्ना 1:1","यीशु",43,1,1),("यूहन्ना 3:16","प्रेम",43,3,16),
-("यूहन्ना 8:12","प्रकाश",43,8,12),("यूहन्ना 10:10","जीवन",43,10,10),("यूहन्ना 14:6","यीशु",43,14,6),("यूहन्ना 14:27","शांति",43,14,27),("यूहन्ना 15:5","स्थिरता",43,15,5),
-("प्रेरितों के काम 1:8","गवाही",44,1,8),("रोमियों 3:23","मानव स्थिति",45,3,23),("रोमियों 5:8","प्रेम",45,5,8),("रोमियों 6:23","अनुग्रह",45,6,23),
-("रोमियों 8:28","आशा",45,8,28),("रोमियों 8:31","भरोसा",45,8,31),("रोमियों 10:9","विश्वास",45,10,9),("रोमियों 12:2","नया जीवन",45,12,2),
-("1 कुरिन्थियों 10:13","परीक्षा",46,10,13),("1 कुरिन्थियों 13:4","प्रेम",46,13,4),("1 कुरिन्थियों 13:13","विश्वास और प्रेम",46,13,13),
-("2 कुरिन्थियों 5:17","नया जीवन",47,5,17),("गलातियों 5:22-23","चरित्र",48,5,22),("इफिसियों 2:8-9","अनुग्रह",49,2,8),
-("इफिसियों 6:10","सामर्थ",49,6,10),("फिलिप्पियों 4:6-7","प्रार्थना",50,4,6),("फिलिप्पियों 4:13","सामर्थ",50,4,13),("फिलिप्पियों 4:19","प्रावधान",50,4,19),
-("कुलुस्सियों 3:23","काम",51,3,23),("2 तीमुथियुस 3:16","शास्त्र",55,3,16),("इब्रानियों 11:1","विश्वास",58,11,1),
-("इब्रानियों 13:5","साथ",58,13,5),("याकूब 1:5","बुद्धि",59,1,5),("1 पतरस 5:7","चिंता",60,5,7),("1 यूहन्ना 1:9","क्षमा",62,1,9),("1 यूहन्ना 4:19","प्रेम",62,4,19)
-]
-
-def render_top_50_verses():
-    path="/verses/top-50/"
-    rows=[]
-    for label,topic,book,chapter,verse in TOP_50_VERSES:
-        href=f"/bible/{book:02d}/{chapter}.html#v{verse}"
-        rows.append('<a class="resource-card verse-item" href="'+href+'" data-search="'+escape((label+" "+topic).lower(),quote=True)+'"><span class="tag">'+escape(topic)+'</span><strong>'+escape(label)+'</strong><p>मूल अध्याय में पद पढ़ें और पूरा संदर्भ देखें।</p><span class="muted">बाइबिल में खोलें →</span></a>')
-    body=f'''<header class="hero"><p class="kicker">Hindi Bible Verse Index</p><h1>हिंदी में 50 चुनिंदा बाइबिल वचन</h1>
-<p>प्रेम, विश्वास, आशा, प्रार्थना, साहस और जीवन से जुड़े 50 चुनिंदा पद-संदर्भ। हर लिंक आपकी अपनी हिंदी बाइबिल के मूल अध्याय में खुलता है; यहाँ पद-पाठ की दूसरी प्रति नहीं बनाई गई है।</p>
-<div class="meta">{len(TOP_50_VERSES)} पद-संदर्भ · विषय के अनुसार खोजें · पूरा अध्याय पढ़ें</div></header>
-<section class="panel"><label for="verseSearch">वचन या विषय खोजें</label><input id="verseSearch" type="search" placeholder="उदाहरण: प्रेम, आशा, यूहन्ना 3:16">
-<p id="verseCount" class="status" aria-live="polite"></p><div class="card-grid" id="verseGrid">{''.join(rows)}</div></section>
-<section class="note">यह सूची अध्ययन की शुरुआत के लिए चुने गए संदर्भों का संग्रह है, किसी औपचारिक लोकप्रियता-रैंकिंग का दावा नहीं। हर पद के पहले और बाद का संदर्भ पढ़ें।</section>'''
-    js=r'''(()=>{const s=document.getElementById("verseSearch"),items=[...document.querySelectorAll(".verse-item")],c=document.getElementById("verseCount");function f(){const q=s.value.trim().toLocaleLowerCase("hi");let n=0;items.forEach(x=>{const ok=x.dataset.search.includes(q);x.hidden=!ok;if(ok)n++;});c.textContent=n+" पद-संदर्भ दिखाई दे रहे हैं।";}s.addEventListener("input",f);f();})();'''
-    schema={"@context":"https://schema.org","@type":"CollectionPage","name":"हिंदी में 50 चुनिंदा बाइबिल वचन","description":"प्रेम, विश्वास, आशा, प्रार्थना और साहस से जुड़े 50 बाइबिल पद-संदर्भ।","inLanguage":"hi","url":BASE+path,"numberOfItems":len(TOP_50_VERSES),"isAccessibleForFree":True}
-    write("verses/top-50/index.html",page("हिंदी में 50 चुनिंदा बाइबिल वचन — Top 50 Bible Verses","प्रेम, विश्वास, आशा और प्रार्थना के 50 पद-संदर्भ; स्थानीय बाइबिल पाठ में खोलें।",path,body,schema,js))
-    return path
-
 render_qas()
 render_sermon_builder()
 paths.extend(["/study/questions/","/study/sermon-builder/"])
-paths.append(render_top_50_verses())
 
 # Add the new collections to the existing Study Center hub without replacing content.
 hub=ROOT/"study"/"index.html"
@@ -471,9 +411,7 @@ if 'href="/study/sermon-notes/"' not in hubtext:
     ("/study/people/","बाइबिल की जीवनियाँ","आठ प्रमुख बाइबिल पात्रों का संदर्भ सहित परिचय।"),
     ("/study/questions/","बाइबिल सवाल-जवाब","18 सामान्य प्रश्नों के संक्षिप्त, संदर्भ-आधारित उत्तर।"),
     ("/study/devotions/","दैनिक मनन और Devotions","सात मौलिक मनन, छोटा अभ्यास और प्रार्थना।"),
-    ("/study/seasons/","विशेष अवसरों के संदेश","क्रिसमस, गुड फ्राइडे, ईस्टर और पेंटेकोस्ट अध्ययन।"),
-    ("/verses/top-50/","50 चुनिंदा बाइबिल वचन","प्रेम, आशा, विश्वास और प्रार्थना के पदों को हिंदी बाइबिल में खोलें।"),
-    ("/media/audio/","Hindi Audio Bible और Live Radio","24×7 हिंदी रेडियो, रिकॉर्डेड ऑडियो और डिवाइस की हिंदी आवाज़।")
+    ("/study/seasons/","विशेष अवसरों के संदेश","क्रिसमस, गुड फ्राइडे, ईस्टर और पेंटेकोस्ट अध्ययन।")
     ]
     section='<section class="panel"><h2>संदेश, कहानियाँ और बाइबिल अध्ययन संग्रह</h2><p>पढ़ने और शोध के लिए स्वतंत्र रूप से तैयार हिंदी अध्ययन सामग्री।</p><div class="card-grid">'
     for url,t,d in cards:
@@ -492,14 +430,14 @@ if home.exists():
         ht=ht.replace("</main>",'<section class="study-resource-link"><h2>हिंदी बाइबिल संदेश, कहानियाँ और प्रश्न-जवाब</h2><p><a href="/study/">सभी अध्ययन संग्रह खोलें →</a></p></section></main>',1)
         home.write_text(ht,encoding="utf-8")
 
-# Add all 39 new crawlable URLs without touching existing sitemap entries.
+# Add 38 crawlable URLs without touching existing sitemap entries.
 sitemap=ROOT/"sitemap.xml"
 if not sitemap.exists():
     raise SystemExit("sitemap.xml missing.")
 sm=sitemap.read_text(encoding="utf-8")
 allpaths=paths
-if len(allpaths)!=39:
-    raise SystemExit("Expected exactly 39 new URLs, got "+str(len(allpaths)))
+if len(allpaths)!=38:
+    raise SystemExit("Expected exactly 38 new URLs, got "+str(len(allpaths)))
 for p in allpaths:
     url=BASE+p
     if url not in sm:
@@ -512,7 +450,7 @@ sitemap.write_text(sm,encoding="utf-8")
 expected=[
 "study/sermon-notes/index.html","study/sermon-builder/index.html",
 "study/bible-stories/index.html","study/people/index.html","study/questions/index.html",
-"study/devotions/index.html","study/seasons/index.html","verses/top-50/index.html"
+"study/devotions/index.html","study/seasons/index.html"
 ]
 for x in expected:
     f=ROOT/x
@@ -528,4 +466,4 @@ for p in allpaths:
         raise SystemExit("Sitemap missing "+p)
 if not (ROOT/"bible"/"01"/"37.html").exists() or not (ROOT/"bible"/"27"/"6.html").exists() or not (ROOT/"bible"/"43"/"20.html").exists():
     raise SystemExit("Required Bible chapter reference targets are missing.")
-print("BibleVani-inspired original resource set generated: 39 pages (6 collections, 6 sermon outlines, 6 Bible stories, 8 biographies, 18 Bible Q&As, 7 devotionals, 4 seasonal studies, private local sermon builder and Top 50 verse reference index); 66-book chapter targets and sitemap validated.")
+print("BibleVani-inspired original resource set generated: 38 pages (6 collections, 6 sermon outlines, 6 Bible stories, 8 biographies, 18 Bible Q&As, 7 devotionals, 4 seasonal studies and private local sermon builder); 66-book chapter targets and sitemap validated.")
