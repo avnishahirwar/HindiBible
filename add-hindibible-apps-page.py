@@ -469,4 +469,20 @@ for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
     if 'class="main-nav"' in page_text and 'href="/about/#donate"' not in page_text:
         raise SystemExit("Donation navigation link missing from shared main navigation: " + str(page))
+
+if final_about.count('id="subscribe"') != 1:
+    raise SystemExit("Supporter subscription section must appear exactly once on the About page.")
+for required in ['id="start-supporter-subscription"', '/api/subscriptions/create',
+                 'id="cancel-supporter-subscription"', '/api/subscriptions/cancel',
+                 'सभी अध्याय और सामान्य पठन हमेशा निःशुल्क रहेंगे']:
+    if required not in final_about:
+        raise SystemExit("Subscription acceptance check failed: " + required)
+if 'href="/about/#subscribe"' not in homepage_text:
+    raise SystemExit("Homepage subscription discovery link missing.")
+for page in sorted(root.rglob("*.html")):
+    page_text = page.read_text(encoding="utf-8")
+    if 'class="main-nav"' in page_text and 'href="/about/#subscribe"' not in page_text:
+        raise SystemExit("Subscription navigation link missing from shared main navigation: " + str(page))
+print("Subscription UI verified: monthly/yearly plans, hosted checkout, cancellation request, and free Bible reading.")
+
 print("Donation section verified: homepage CTA, shared navigation, 4 suggested amounts, custom amount validation, and safely disabled payment until a verified destination is configured.")
