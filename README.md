@@ -25,7 +25,11 @@
 - फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
 - `/books/` पर सभी 66 पुस्तकों और 1,189 अध्यायों की खोजने योग्य, फ़िल्टर करने योग्य निर्देशिका; हर अध्याय का सीधा लिंक और प्रिंट विकल्प
 - `/reader/` पर Quick Reader: पुस्तक/अध्याय dropdown, पिछला/अगला अध्याय और इसी ब्राउज़र में पिछला पढ़ा अध्याय जारी रखें
-- PWA/offline fallback और अपडेट किया गया offline ZIP (इसमें नई पुस्तक-अध्याय निर्देशिका और Quick Reader भी शामिल हैं)
+- `/transliteration/` पर हिंदी अध्यायों को ब्राउज़र में Roman Hindi अक्षरों में पढ़ने का transliteration टूल; पूरा अध्याय या अपना पाठ बदलें और कॉपी करें
+- `/passage/` पर `John 3:16-20` या `यूहन्ना 3:16-20` जैसे संदर्भ से सीधे अध्याय/पद खोलें; चुनी गई verse range अध्याय पर highlight होती है
+- `/languages/` पर स्वतंत्र बाहरी भाषा और Bible-version resources की निर्देशिका; बाहरी पाठ यहीं कॉपी या re-host नहीं किया जाता
+- `/embed/` पर Passage Finder का responsive iframe code बनाएँ, ताकि दूसरी वेबसाइट इसे दिखा सके
+- PWA/offline fallback और अपडेट किया गया offline ZIP (इसमें पुस्तक-अध्याय निर्देशिका, Quick Reader, Transliteration, Passage Finder, language directory और Embed Builder शामिल हैं)
 - मोबाइल-अनुकूल स्थिर HTML वेबसाइट
 
 ## तकनीकी व्यवस्था
@@ -51,7 +55,7 @@
 
 ## Build-time quality checks
 
-Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,317 HTML files, और sitemap के 1,316 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
+Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,321 HTML files, और sitemap के 1,320 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
 
 ## Website footer
 
@@ -66,7 +70,8 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-verse-cards.py` adds a browser Canvas PNG verse-card maker with five themes, square/story/landscape sizes, download and native share support; no image or user data is uploaded.
 - `add-books-index.py` creates a static, searchable 66-book / 1,189-chapter directory with direct chapter links, Old/New Testament filters and print layout; build validation checks every chapter target before publishing.
 - `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text. The resume record stays on the same browser/device and is not cloud-synced.
-- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory and reader pages, then verifies archive integrity and required files.
+- `add-hindibible-org-features.py` adds an on-device Unicode-to-Roman Hindi transliteration tool, English/Hindi Bible reference parser with verse-range highlighting, a language/version directory and an embeddable passage finder. It patches navigation code only; existing Bible verses are not changed.
+- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory, reader, transliteration, passage, language-directory and embed pages, then verifies archive integrity and required files.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
 - Third-party recorded audio, live radio and videos are linked to their official providers; they are not copied or re-hosted. Browser-native text-to-speech remains available on local chapter pages.
@@ -80,3 +85,16 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 The reference page [Jayesu Hindi Catholic Bible](https://www.jayesu.com/HindiBible/mainpage.htm) presents a 73-book Catholic Bible table of contents, with direct chapter links, and offers a separate downloadable ZIP for offline desktop use. This site provides a similarly direct, searchable chapter directory at [https://hindi-bible.pages.dev/books/](https://hindi-bible.pages.dev/books/) for its existing 66-book Hindi corpus, including all 1,189 chapter links, testament filters and a print view. A separate dropdown Quick Reader is available at [https://hindi-bible.pages.dev/reader/](https://hindi-bible.pages.dev/reader/).
 
 The 73-book Catholic canon contains additional Deuterocanonical books and passages not present in this site's current 66-book corpus. They are not copied into or mixed with the existing Bible text. Readers who need the Catholic edition are directed to Jayesu's original page. A separate authorized Hindi Catholic text corpus and explicit redistribution rights would be required before adding those books locally.
+
+
+## HindiBible.org feature comparison
+
+The [HindiBible.org](https://www.hindibible.org/) reference page offers Hindi and other language Bible links, English and alternate Bible-version links, Roman transliteration, book/chapter/verse selectors, side-by-side reading options, a passage-search embed snippet, legacy font-download instructions and an audio control credited to WCOI. Its pages also state that its Hindi text is from the Bible Society of India and that proofreading is in progress.
+
+This site implements the transferable reader utilities as original features:
+- Unicode Hindi chapter text can be rendered into an approximate Roman Hindi reading aid locally in the browser; this is transliteration, not an English translation.
+- Passage references in common English/Hindi forms can open and highlight a verse range in the site's own 66-book corpus.
+- A small iframe embed code is available for the Passage Finder.
+- An external language/version directory provides links to separate resources.
+
+It does not copy HindiBible.org's Bible text, transliteration corpus, font files, site code, styles, images or audio. The local site uses Unicode Hindi, so legacy font installation is not required on supported modern browsers. Browser-native text-to-speech is a device voice, not WCOI's recorded narration. Side-by-side alternate translation text is not locally combined until the exact corpus and redistribution rights have been verified. External language/version links lead to independent providers and their own terms.
