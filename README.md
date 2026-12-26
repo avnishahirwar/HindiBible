@@ -120,6 +120,23 @@ The project does not copy the reference site's copyrighted article text, photos,
 These original pages are a content and study-resource expansion. They do not guarantee Google rankings or traffic. Search Console sitemap submission and indexing/performance measurement still require authorized access to the correct property.
 
 
+
+
+## BibleProject Hindi feature comparison and resource release
+
+The public [BibleProject Hindi](https://bibleproject.com/hi/) library includes book overviews, thematic videos, a "How to Read the Bible" series, insights, Hebrew/Greek word studies, wisdom literature and Shema/Torah series. The page also lists ten Hindi YouVersion reading plans, including the 365-day Books of the Bible plan.
+
+This project adds an independent discovery and study companion:
+- [BibleProject Hindi Video Library](https://hindi-bible.pages.dev/study/bibleproject/): 180 distinct official YouTube video links, grouped into 16 source categories, with live text search and category filtering. Where a title clearly identifies a Bible book, the card also links to the corresponding chapter in this site's own 66-book Bible.
+- User-triggered privacy-enhanced YouTube playback: the embedded player is created only after the visitor chooses to play; every card also retains a direct YouTube link.
+- [BibleProject Hindi Reading Plans](https://hindi-bible.pages.dev/study/bibleproject/reading-plans/): ten externally hosted YouVersion reading plans with title and duration, from 3 to 365 days. These are listed separately from the site's own reading plans.
+- [Video Study Notes](https://hindi-bible.pages.dev/study/bibleproject/notes/): a browser-local observation and reflection worksheet with local save, TXT export and print/PDF. Notes are not sent to a server.
+- The new library is linked from the existing Study Center, video resources, YouTube directory, Media hub and homepage. The offline ZIP validator also requires the three new pages.
+
+No BibleProject MP4 files, posters, artwork, descriptions, app assets, course text or source code are copied or re-hosted. Only public video titles, category labels, YouTube IDs/URLs and YouVersion plan titles/durations/links are indexed. YouTube video playback and YouVersion plan access remain subject to their original providers' terms and availability. The site does not claim an official partnership with BibleProject.
+
+This addition creates three indexable pages. Final production build checks 1,384 HTML files, 1,383 sitemap URLs and 63 Study Center index pages; the existing Bible text and 1,189 chapter links remain intact. This content expansion can improve search discovery but does not guarantee ranking, indexing or traffic.
+
 ## BibleVani feature comparison and original study-resource release
 
 The public [Bible Vani](https://biblevani.com/) site presents Hindi Christian radio, sermon notes and outlines, Bible messages, Bible/inspirational stories, biographies of Bible characters, devotional reflections, Bible questions and answers, seasonal messages, and public audio/video resources.
