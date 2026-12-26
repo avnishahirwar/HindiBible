@@ -172,7 +172,7 @@ const fromUrl = () => {{
   const encoded=params.get("list");
   if(!encoded) return null;
   const decoded=encoded.split(",").map(part=>{{
-    const m=/^(\d{{2}})-(\d{{1,3}})$/.exec(part);
+    const m=/^([0-9]{{2}})-([0-9]{{1,3}})$/.exec(part);
     return m ? {{book:m[1],chapter:Number(m[2])}} : null;
   }}).filter(valid);
   return decoded.length ? normalize(decoded) : null;
