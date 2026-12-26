@@ -156,3 +156,11 @@ The local reader provides persistent themes, reading width and density controls,
 - No Google AdSense script, publisher identifier, ad slot or placeholder `ads.txt` has been fabricated. AdSense activation remains pending the owner's real publisher ID, account/site approval, a working public contact route and confirmation that the main Bible text corpus has commercial redistribution rights. No ads are served on the Bible text until those rights are verified.
 - AdSense advertisements, once enabled, inherently may link to advertisers outside the website. The first-party-only reader and content navigation do not prevent this; visitors may encounter external advertiser destinations only if they choose to click an ad.
 - These updates improve local navigation, reader usability, privacy transparency and static caching; they do not guarantee Google approval, indexing, ranking or a particular loading-time record. Performance must be measured on real devices and networks.
+
+
+## 26 December 2026 — app and SEO improvements
+
+- Added the Hindi-language `/apps/` directory for verified Android app discovery, browser installation guidance, and the existing desktop offline ZIP.
+- Added an approved outbound-link allowlist for the two verified app catalogue destinations on `/apps/` only.
+- Removed the self-matching chapter redirect rule that caused `.html` chapter URLs to loop.
+- Normalized Bible chapter canonical URLs and sitemap entries to the final clean URLs after the AdSense-readiness content checks.
