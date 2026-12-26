@@ -65,6 +65,16 @@ header,main,footer{width:min(920px,calc(100% - 32px));margin:auto}header{padding
 """
 out.write_text(html, encoding="utf-8")
 
+homepage = root / "index.html"
+if homepage.exists():
+    homepage_text = homepage.read_text(encoding="utf-8")
+    if 'href="/apps/"' not in homepage_text:
+        section = '<section class="section"><h2>ऐप और ऑफलाइन डाउनलोड</h2><p>मोबाइल पर इंस्टॉल करें या कंप्यूटर पर पूरी हिंदी बाइबिल ऑफलाइन पढ़ें।</p><a href="/apps/">ऐप और डाउनलोड विकल्प देखें →</a></section>'
+        if "</main>" not in homepage_text:
+            raise SystemExit("Homepage main element missing; refusing to add app navigation")
+        homepage_text = homepage_text.replace("</main>", section + "</main>", 1)
+        homepage.write_text(homepage_text, encoding="utf-8")
+
 sitemap = root / "sitemap.xml"
 if not sitemap.exists():
     raise SystemExit("sitemap.xml missing; refusing to create an incomplete sitemap")
