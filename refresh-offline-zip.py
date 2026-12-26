@@ -96,8 +96,10 @@ with ZipFile(archive, "r") as zf:
         "study/bibleproject/index.html",
         "study/bibleproject/reading-plans/index.html",
         "study/bibleproject/notes/index.html",
+        "assets/uecf-reader.css",
+        "assets/uecf-reader.js",
     }
     missing = required - names
     if missing:
         raise SystemExit("Offline ZIP missing required files: " + ", ".join(sorted(missing)))
-print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader, transliteration, Hindi Bible Study Center and 44 BibleVani-inspired resources and three BibleProject Hindi resource pages verified.")
+print(f"Offline ZIP refreshed: {count} files, {archive.stat().st_size} bytes; integrity, media, book directory, quick reader, transliteration, Hindi Bible Study Center and 44 BibleVani-inspired resources and three BibleProject Hindi resource pages plus UECF-inspired reader controls verified.")
