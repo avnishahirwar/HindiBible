@@ -24,7 +24,8 @@
 - बुकमार्क और पिछला पढ़ा अध्याय ब्राउज़र में स्थानीय रूप से सहेजना
 - फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
 - `/books/` पर सभी 66 पुस्तकों और 1,189 अध्यायों की खोजने योग्य, फ़िल्टर करने योग्य निर्देशिका; हर अध्याय का सीधा लिंक और प्रिंट विकल्प
-- PWA/offline fallback और अपडेट किया गया offline ZIP (इसमें नई पुस्तक-अध्याय निर्देशिका भी शामिल है)
+- `/reader/` पर Quick Reader: पुस्तक/अध्याय dropdown, पिछला/अगला अध्याय और इसी ब्राउज़र में पिछला पढ़ा अध्याय जारी रखें
+- PWA/offline fallback और अपडेट किया गया offline ZIP (इसमें नई पुस्तक-अध्याय निर्देशिका और Quick Reader भी शामिल हैं)
 - मोबाइल-अनुकूल स्थिर HTML वेबसाइट
 
 ## तकनीकी व्यवस्था
@@ -50,7 +51,7 @@
 
 ## Build-time quality checks
 
-Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,316 HTML files, और sitemap के 1,315 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
+Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,317 HTML files, और sitemap के 1,316 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
 
 ## Website footer
 
@@ -64,7 +65,8 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-hindibible-playlists.py` adds a local-first shareable chapter playlist builder; the shared URL contains only chapter references and no user data is sent to a server.
 - `add-verse-cards.py` adds a browser Canvas PNG verse-card maker with five themes, square/story/landscape sizes, download and native share support; no image or user data is uploaded.
 - `add-books-index.py` creates a static, searchable 66-book / 1,189-chapter directory with direct chapter links, Old/New Testament filters and print layout; build validation checks every chapter target before publishing.
-- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card and book-directory pages, then verifies archive integrity and required files.
+- `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text.
+- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory and reader pages, then verifies archive integrity and required files.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
 - Third-party recorded audio, live radio and videos are linked to their official providers; they are not copied or re-hosted. Browser-native text-to-speech remains available on local chapter pages.
@@ -75,6 +77,6 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 
 ## Jayesu Hindi Catholic Bible comparison
 
-The reference page [Jayesu Hindi Catholic Bible](https://www.jayesu.com/HindiBible/mainpage.htm) presents a 73-book Catholic Bible table of contents, with direct chapter links, and offers a separate downloadable ZIP for offline desktop use. This site provides a similarly direct, searchable chapter directory at [https://hindi-bible.pages.dev/books/](https://hindi-bible.pages.dev/books/) for its existing 66-book Hindi corpus, including all 1,189 chapter links, testament filters and a print view.
+The reference page [Jayesu Hindi Catholic Bible](https://www.jayesu.com/HindiBible/mainpage.htm) presents a 73-book Catholic Bible table of contents, with direct chapter links, and offers a separate downloadable ZIP for offline desktop use. This site provides a similarly direct, searchable chapter directory at [https://hindi-bible.pages.dev/books/](https://hindi-bible.pages.dev/books/) for its existing 66-book Hindi corpus, including all 1,189 chapter links, testament filters and a print view. A separate dropdown Quick Reader is available at [https://hindi-bible.pages.dev/reader/](https://hindi-bible.pages.dev/reader/).
 
 The 73-book Catholic canon contains additional Deuterocanonical books and passages not present in this site's current 66-book corpus. They are not copied into or mixed with the existing Bible text. Readers who need the Catholic edition are directed to Jayesu's original page. A separate authorized Hindi Catholic text corpus and explicit redistribution rights would be required before adding those books locally.
