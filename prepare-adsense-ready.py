@@ -707,7 +707,7 @@ def ensure_ads_txt():
         while retained and retained[-1] == "":
             retained.pop()
         retained.append(target)
-    ads_path.write_text("\\n".join(retained).rstrip() + "\\n", encoding="utf-8")
+    ads_path.write_text("\n".join(retained).rstrip() + "\n", encoding="utf-8")
     final_lines = ads_path.read_text(encoding="utf-8").splitlines()
     if final_lines.count(target) != 1:
         raise SystemExit("ads.txt must contain exactly one copy of the supplied AdSense seller declaration.")
