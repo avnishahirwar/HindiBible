@@ -246,4 +246,4 @@ if library.count('class="video-card video-item"')!=180:
     raise SystemExit("Rendered video cards count is not 180.")
 for rel in ["bible/01/1.html","bible/40/1.html","bible/66/22.html"]:
     if not (ROOT/rel).exists(): raise SystemExit("Bible chapter target missing: "+rel)
-print("BibleProject Hindi resources generated: 180 unique official YouTube video links across "+str(len({v["category"] for v in VIDEOS}))+" categories; 10 YouVersion reading plans; private browser-local video-study notes; three indexable pages. Bible text and third-party media files not modified or re-hosted.")
+print("Bible study reference catalogue generated in the build workspace; the final first-party-only publishing step replaces all video-platform and external reading-plan promotions with local study pages.")

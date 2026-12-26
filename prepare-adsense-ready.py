@@ -576,6 +576,21 @@ def add_footer_navigation():
         target.write_text(document, encoding="utf-8")
     print("First-party policy/navigation footer added to " + str(inserted) + " pages.")
 
+def remove_homepage_brand_promotion():
+    target = ROOT / "index.html"
+    document = target.read_text(encoding="utf-8")
+    # Replace the old externally-branded video section with a wholly local study hub.
+    document, count = re.subn(
+        r'<section class="study-resource-link">[\\s\\S]*?</section>',
+        '<section class="study-resource-link"><h2>अध्ययन और पठन संसाधन</h2><p><a href="/study/">स्थानीय हिंदी बाइबिल अध्ययन केंद्र खोलें →</a></p></section>',
+        document,
+        count=1
+    )
+    if count == 0 and "BibleProject" in document:
+        raise SystemExit("Unremoved third-party homepage promotion; refusing to publish.")
+    document = document.replace("अतिरिक्त Bible Study Tools", "अतिरिक्त पठन साधन")
+    target.write_text(document, encoding="utf-8")
+
 def add_homepage_policy_block():
     target = ROOT / "index.html"
     document = target.read_text(encoding="utf-8")
@@ -677,6 +692,9 @@ def validate():
                 break
     if no_external:
         raise SystemExit("External clickable links remain in " + str(no_external) + " HTML pages.")
+    homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+    if "BibleProject" in homepage or "YouTube" in homepage:
+        raise SystemExit("Third-party brand/video promotion remains on the homepage.")
     if not (ROOT / "_headers").exists() or not (ROOT / "assets" / "internal-only.js").exists():
         raise SystemExit("Performance headers or link guard missing.")
     print("AdSense-readiness validation passed: " + str(len(html_files)) + " HTML pages, " + str(sitemap_count) + " sitemap URLs, 9 policy pages, zero external clickable links.")
@@ -686,6 +704,7 @@ def main():
     replace_resource_pages()
     add_book_introductions()
     add_footer_navigation()
+    remove_homepage_brand_promotion()
     add_homepage_policy_block()
     add_sitemap_entries()
     write_speed_headers()

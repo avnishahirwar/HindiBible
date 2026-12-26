@@ -844,6 +844,6 @@ def main():
         raise SystemExit("Bible search index missing; cannot support scoped search.")
     if not (ROOT / "data" / "books.json").exists():
         raise SystemExit("Book catalogue missing.")
-    print("UECF-inspired Hindi Bible reader enhancements generated: four themes, persistent width/spacing/density, keyboard shortcuts, first/previous/next/last chapter navigation, chapter picker, verse action sheet with local notes/highlights, JSON backup/restore, mobile swipe chapter navigation, external IRV audio/parallel reader link, scoped Bible search, English/Romanized book lookup and local book favorites; 66-book metadata and all 1,189 chapter pages validated without changing Bible text.")
+    print("UECF-inspired Hindi Bible reader enhancements generated: four themes, persistent width/spacing/density, keyboard shortcuts, first/previous/next/last chapter navigation, chapter picker, verse action sheet with local notes/highlights, JSON backup/restore, mobile swipe chapter navigation, local-only chapter reading and device Hindi text-to-speech, scoped Bible search, English/Romanized book lookup and local book favorites; 66-book metadata and all 1,189 chapter pages validated without changing Bible text.")
 
 main()

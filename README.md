@@ -128,87 +128,21 @@ These original pages are a content and study-resource expansion. They do not gua
 
 
 
-## BibleProject Hindi feature comparison and resource release
+## Local Hindi Bible study and media policy
 
-The public [BibleProject Hindi](https://bibleproject.com/hi/) library includes book overviews, thematic videos, a "How to Read the Bible" series, insights, Hebrew/Greek word studies, wisdom literature and Shema/Torah series. The page also lists ten Hindi YouVersion reading plans, including the 365-day Books of the Bible plan.
+- The live site provides a local Hindi Bible Study Center, reading plans, book/character guides, story guides, worksheets, sermon outlines, study notes and browser-native Hindi speech.
+- Video-directory pages have been converted to local study-resource directories. The live homepage and HTML navigation do not promote external video libraries, radio stations, Bible apps or other provider websites.
+- Recorded MP3, third-party video players and external parallel-Bible readers are not re-hosted or hotlinked. The local chapter reader uses the device's Hindi speech synthesis instead.
+- External providers are not represented as official partners, and their marks, media and copy are not embedded in the site.
+- Offline reading includes the local text and local study pages only; partner media is not packaged.
 
-This project adds an independent discovery and study companion:
-- [BibleProject Hindi Video Library](https://hindi-bible.pages.dev/study/bibleproject/): 180 distinct official YouTube video links, grouped into 16 source categories, with live text search and category filtering. Where a title clearly identifies a Bible book, the card also links to the corresponding chapter in this site's own 66-book Bible.
-- User-triggered privacy-enhanced YouTube playback: the embedded player is created only after the visitor chooses to play; every card also retains a direct YouTube link.
-- [BibleProject Hindi Reading Plans](https://hindi-bible.pages.dev/study/bibleproject/reading-plans/): ten externally hosted YouVersion reading plans with title and duration, from 3 to 365 days. These are listed separately from the site's own reading plans.
-- [Video Study Notes](https://hindi-bible.pages.dev/study/bibleproject/notes/): a browser-local observation and reflection worksheet with local save, TXT export and print/PDF. Notes are not sent to a server.
-- The new library is linked from the existing Study Center, video resources, YouTube directory, Media hub and homepage. The offline ZIP validator also requires the three new pages.
+## Local study-resource directories
 
-No BibleProject MP4 files, posters, artwork, descriptions, app assets, course text or source code are copied or re-hosted. Only public video titles, category labels, YouTube IDs/URLs and YouVersion plan titles/durations/links are indexed. YouTube video playback and YouVersion plan access remain subject to their original providers' terms and availability. The site does not claim an official partnership with BibleProject.
+The site includes six sermon outlines, a browser-local sermon builder, twelve Bible story guides, fifteen character profiles, fifty verse-reference links, fifteen reflection prompts, a seven-day devotional and eighteen original Hindi Bible questions and answers. Audio, radio and video discovery pages now point only to local reading and study tools. No external audio/video service is advertised from the live site.
 
-This addition creates three indexable pages. Final production build checks 1,384 HTML files, 1,383 sitemap URLs and 63 Study Center index pages; the existing Bible text and 1,189 chapter links remain intact. This content expansion can improve search discovery but does not guarantee ranking, indexing or traffic.
+## Local Bible reader features
 
-## BibleVani feature comparison and original study-resource release
-
-The public [Bible Vani](https://biblevani.com/) site presents Hindi Christian radio, sermon notes and outlines, Bible messages, Bible/inspirational stories, biographies of Bible characters, devotional reflections, Bible questions and answers, seasonal messages, and public audio/video resources.
-
-This project adds original, free-first equivalents while preserving existing functionality:
-- Six original Hindi sermon outlines with main passages, introductions, three teaching points, cross-references and practical application.
-- A browser-local Sermon Outline Builder with preview, copy, TXT export and print/PDF; draft content is not uploaded.
-- Twelve original Bible story study guides with local chapter references and discussion prompts.
-- Fifteen Bible character profiles based on the existing local chapter corpus.
-- Fifty curated verse references across topical collections, linked to local chapters without duplicating the Bible text.
-- A searchable Bible Questions & Answers page with 18 original Hindi answers, FAQ structured data and local chapter links.
-- Fifteen original Scripture-inspired reflection prompts, clearly distinguished from verbatim Bible quotations.
-- A seven-day Daily Bread devotional sequence; the existing daily verse/reflection/fact/quiz page is preserved.
-- Separate directories for public audio sermons/podcasts, Hindi radio and YouTube resources. Existing Hindi audio/radio/video discovery in the Media Center remains intact.
-
-No BibleVani sermon text, outline, story prose, images, audio, video, podcast recording, logo or site code was copied or re-hosted. External media links remain with their original providers and terms. Existing Bible text, the earlier Hindi Bible Study Center, local Prayer Journal/Reflection, offline reader and other study tools remain additive and unchanged.
-
-This release adds 44 static pages. The full site build validates 1,381 HTML pages, 1,380 sitemap URLs and 60 Study Center index pages (16 previously published plus 44 new pages). The existing 1,189 Bible chapter links continue to be validated. The offline ZIP validator requires the new resource pages and checks archive integrity.
-
-This content and navigation expansion can improve crawl discovery and provide more useful study resources, but it does not guarantee Google ranking, indexing or traffic. Search Console indexing and performance measurements still require authorized access to the correct `hindi-bible.pages.dev` property.
-
-
-## UECF Hindi Bible reader feature comparison
-
-The public [UECF Hindi Bible reader](https://www.uecf.net/hindibible/) provides book and chapter navigation, search, reading settings, themes, keyboard navigation, favorites and external Bible-version/language entry points. This project adds original, browser-local reading controls to its existing 66-book Hindi corpus:
-- Four reader themes (light, sepia, dark and black) with settings persisted locally in the current browser.
-- Adjustable reading width (narrow/normal/wide), line spacing and reading density, plus the existing font-size control.
-- Keyboard shortcuts: `/` focuses search; left/right arrow keys navigate to previous/next chapters when focus is not inside a form control or dialog.
-- First/last chapter links and an accessible chapter-picker dialog on chapter pages.
-- Book and chapter scoped search, reusing the existing local search index.
-- English and Romanized book-name aliases alongside Hindi names and numeric book codes.
-- Browser-local favorite-book controls and Old/New Testament/Favorites filters in the Books directory and Quick Reader.
-- A tap/click verse action sheet to copy a verse, copy its reference, share it, add a private browser-local note or highlight the verse. Notes and highlights can be exported/imported as a JSON backup; a mobile swipe gesture navigates between chapters. The chapter reader remains on this site's local Hindi Bible text; no external parallel-reader link is rendered.
-
-Preferences, favorite-book selections, verse notes and highlights stay in browser localStorage; no account or server profile was added. JSON backups are user-initiated and remain on the user's device until they choose to download or restore them. The new reader layer does not copy UECF or Free Bibles India's markup, CSS, scripts, fonts, logos, Bible text or media. No external Bible reader, audio stream or third-party promotional page is rendered in the reader.
-
-These UI improvements are intended to improve reading usability and return visits. They do not guarantee Google ranking, indexing or traffic. Search Console submission and measured search performance remain separate verification steps.
-
-### Final UECF parity additions — 26 Dec 2026
-- The existing Books directory displays Hindi and English names for all 66 books; search aliases include Romanized forms and numeric codes.
-- Advanced Bible search adds book-group categories (Gospels, Pauline letters, Prophets, Pentateuch, Poetry/Wisdom, Historical books, General Epistles) plus a dynamic chapter filter, alongside existing testament and book filters.
-- The existing chapter search selector limits a query to the whole Bible, the current book, or the current chapter.
-- The external language directory now also links to Telugu Bible BSI and WBTC pages at the original UECF provider; no Telugu or other alternate-version Bible text is copied or hosted.
-- Existing browser-local preferences include Light, Sepia, Dark and Black themes, reading width, line spacing, density and font sizing. Chapter navigation includes first/last, previous/next, a chapter picker, keyboard navigation and a per-verse copy/share action sheet.
-- The build validates the UECF reader CSS/JS assets, per-chapter settings/search controls, favorites in the Books directory and all 1,189 original chapter targets.
-
-
-### UECF reader controls — production verification, 26 Dec 2026
-
-The UECF-inspired reader generator is part of the Cloudflare Pages build. The published reader keeps the original local 66-book / 1,189-chapter Hindi Bible text unchanged and adds:
-- Persistent Light, Sepia, Dark and Black reader themes.
-- Narrow/normal/wide reading width; compact/comfortable/relaxed line spacing; compact/comfortable verse density; existing font-size controls.
-- First/previous/next/last chapter navigation and a chapter-number picker.
-- Verse action sheet with copy verse, copy full reference and native device share; references include book, chapter and verse (for example, “यूहन्ना 3:16”).
-- Whole-Bible, current-book and current-chapter search scopes using the local search index.
-- English and Romanized book-name search, testament filters, and browser-local Favorites in the Books directory and Quick Reader.
-- Slash-to-focus-search and left/right chapter keyboard shortcuts outside input controls.
-
-Browser preference and favorite selections use localStorage on the user's device; no account or server profile is added. Third-party UECF content, scripts, styles, fonts, Bible translations and media are not copied. Other languages and Bible versions remain external source links until redistribution rights are verified.
-
-Final production deployment: `ff6f74f4-f666-4452-a0f3-b822161032d7` at [https://ff6f74f4.hindi-bible.pages.dev](https://ff6f74f4.hindi-bible.pages.dev); stable production site [https://hindi-bible.pages.dev](https://hindi-bible.pages.dev). GitHub commit: `c0fa886211758455fe82d0e2a4389c5a61690f52`. Cloudflare build/deploy stages succeeded. The build validates 1,384 HTML pages, 1,383 sitemap URLs, 63 Study Center index pages, all 1,189 chapter targets, reader assets and favorite/chapter-picker/verse-reference hooks. Footer verified on all 1,384 HTML pages. Offline ZIP integrity passed with 1,404 files (9,907,002 bytes).
-
-Live browser QA confirmed settings persist after moving to the next chapter; Genesis favorites filter returns only the saved favorite; Quick Reader recognizes “John” as “यूहन्ना”; chapter picker identifies the current chapter; the verse action sheet displays “यूहन्ना 3:16”; and scoped search for “प्रेम” in John 3 returns John 3:16 and 3:35.
-
-This usability work does not guarantee Google indexing, rankings or traffic. Search Console submission and measured performance remain separate checks.
-
+The local reader provides persistent themes, reading width and density controls, first/previous/next/last chapter navigation, chapter picker, scoped search, English/Romanized book lookup, favorites, verse copy/share, private browser-local notes and highlights, JSON backup/restore, and browser-native Hindi text-to-speech. All reader navigation stays on the site's own Hindi text corpus.
 
 ## First-party-only experience and AdSense readiness — 26 Dec 2026
 
