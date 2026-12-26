@@ -38,8 +38,8 @@ header,main,footer{width:min(920px,calc(100% - 32px));margin:auto}header{padding
 <section class="card">
 <h2>Android पर Bible App</h2>
 <p>Free Bibles India अपने Bible app catalogue में Android ऐप उपलब्ध कराता है। ऐप का प्रकाशक और उपलब्धता Google Play पर स्वयं जाँचें। यह बाहरी ऐप है; इसका स्वामित्व इस वेबसाइट का नहीं है।</p>
-<a class="cta" href="https://play.google.com/store/apps/developer?id=The+Love+Fellowship" target="_blank" rel="noopener noreferrer">Google Play पर ऐप देखें ↗</a>
-<a class="secondary" href="https://www.freebiblesindia.in/bibleapps/index.html" target="_blank" rel="noopener noreferrer">Free Bibles India का ऐप कैटलॉग ↗</a>
+<a class="cta" href="https://play.google.com/store/apps/developer?id=The+Love+Fellowship" data-external-approved="true" target="_blank" rel="noopener noreferrer">Google Play पर ऐप देखें ↗</a>
+<a class="secondary" href="https://www.freebiblesindia.in/bibleapps/index.html" data-external-approved="true" target="_blank" rel="noopener noreferrer">Free Bibles India का ऐप कैटलॉग ↗</a>
 </section>
 <section class="card">
 <h2>मोबाइल पर इस वेबसाइट को इंस्टॉल करें</h2>
