@@ -370,7 +370,7 @@ for html_path in sorted(root.rglob("*.html")):
     source = html_path.read_text(encoding="utf-8")
     relative_page = html_path.relative_to(root).as_posix()
     page_directory = relative_page.rsplit("/", 1)[0] if "/" in relative_page else ""
-    base_url = BASE + "/" + (page_directory + "/" if page_directory else "")
+    base_url = "https://hindi-bible.pages.dev/" + (page_directory + "/" if page_directory else "")
     for match in re.finditer(r"""href=["']([^"']+)["']""", source, flags=re.I):
         target = urlparse(urljoin(base_url, match.group(1)))
         if target.netloc.lower() == "hindi-bible.pages.dev" and (
