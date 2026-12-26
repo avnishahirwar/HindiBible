@@ -437,7 +437,7 @@ function addVerseActionSheet(){
  });
 }
 function readVerseData(){
- try{var value=JSON.parse(localStorage.getItem("hindiBibleVerseDataV1")||"{}");return {highlights:value.highlights&&typeof value.highlights==="object"?value.highlights:{},notes:value.notes&&typeof value.notes==="object"?value.notes:{},bookmarks:Array.isArray(value.bookmarks)?value.bookmarks:[]};}catch(e){return {highlights:{},notes:{},bookmarks:[]};}
+ try{var value=JSON.parse(localStorage.getItem("hindiBibleVerseDataV1")||"{}");return {highlights:value.highlights&&typeof value.highlights==="object"?value.highlights:{},notes:value.notes&&typeof value.notes==="object"?value.notes:{}};}catch(e){return {highlights:{},notes:{},bookmarks:[]};}
 }
 function writeVerseData(data){try{localStorage.setItem("hindiBibleVerseDataV1",JSON.stringify(data));}catch(e){}}
 function applyVerseHighlights(){
@@ -454,7 +454,7 @@ function addVerseBackup(){
  if(document.getElementById("verseBackupPanel"))return;
  var tools=document.querySelector(".reader-tools");if(!tools)return;
  var box=document.createElement("details");box.id="verseBackupPanel";box.className="uecf-verse-backup";
- box.innerHTML='<summary>मेरे पद-नोट, हाईलाइट और बुकमार्क</summary><p>ये जानकारी केवल इसी ब्राउज़र/डिवाइस में रहती है। दूसरे डिवाइस पर ले जाने के लिए बैकअप डाउनलोड करें।</p><div class="uecf-backup-actions"><button type="button" data-verse-backup-export>बैकअप डाउनलोड</button><label>बैकअप वापस लाएँ <input type="file" accept="application/json,.json" data-verse-backup-import></label></div><p class="uecf-settings-status" data-verse-backup-status role="status" aria-live="polite"></p>';
+ box.innerHTML='<summary>मेरे पद-नोट और हाईलाइट</summary><p>ये जानकारी केवल इसी ब्राउज़र/डिवाइस में रहती है। दूसरे डिवाइस पर ले जाने के लिए बैकअप डाउनलोड करें।</p><div class="uecf-backup-actions"><button type="button" data-verse-backup-export>बैकअप डाउनलोड</button><label>बैकअप वापस लाएँ <input type="file" accept="application/json,.json" data-verse-backup-import></label></div><p class="uecf-settings-status" data-verse-backup-status role="status" aria-live="polite"></p>';
  tools.append(box);
  box.querySelector("[data-verse-backup-export]").addEventListener("click",function(){
   var blob=new Blob([JSON.stringify({format:"hindi-bible-reader-backup-v1",createdAt:new Date().toISOString(),data:readVerseData()},null,2)],{type:"application/json"});
@@ -462,7 +462,7 @@ function addVerseBackup(){
  });
  box.querySelector("[data-verse-backup-import]").addEventListener("change",function(e){
   var file=e.target.files&&e.target.files[0];if(!file)return;var reader=new FileReader();
-  reader.onload=function(){try{var payload=JSON.parse(reader.result);if(payload.format!=="hindi-bible-reader-backup-v1"||!payload.data)throw new Error("गलत बैकअप फ़ाइल");var incoming=payload.data;if(!incoming.highlights||!incoming.notes)throw new Error("बैकअप संरचना अधूरी है");var current=readVerseData();writeVerseData({highlights:{...current.highlights,...incoming.highlights},notes:{...current.notes,...incoming.notes},bookmarks:[...new Set([...current.bookmarks,...(incoming.bookmarks||[])])]});applyVerseHighlights();box.querySelector("[data-verse-backup-status]").textContent="बैकअप सफलतापूर्वक मिलाया गया।";}catch(err){box.querySelector("[data-verse-backup-status]").textContent="बैकअप नहीं खुला: "+err.message;}};
+  reader.onload=function(){try{var payload=JSON.parse(reader.result);if(payload.format!=="hindi-bible-reader-backup-v1"||!payload.data)throw new Error("गलत बैकअप फ़ाइल");var incoming=payload.data;if(!incoming.highlights||!incoming.notes)throw new Error("बैकअप संरचना अधूरी है");var current=readVerseData();writeVerseData({highlights:{...current.highlights,...incoming.highlights},notes:{...current.notes,...incoming.notes},});applyVerseHighlights();box.querySelector("[data-verse-backup-status]").textContent="बैकअप सफलतापूर्वक मिलाया गया।";}catch(err){box.querySelector("[data-verse-backup-status]").textContent="बैकअप नहीं खुला: "+err.message;}};
   reader.readAsText(file);e.target.value="";
  });
 }
