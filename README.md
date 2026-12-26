@@ -157,3 +157,20 @@ No BibleVani sermon text, outline, story prose, images, audio, video, podcast re
 This release adds 44 static pages. The full site build validates 1,381 HTML pages, 1,380 sitemap URLs and 60 Study Center index pages (16 previously published plus 44 new pages). The existing 1,189 Bible chapter links continue to be validated. The offline ZIP validator requires the new resource pages and checks archive integrity.
 
 This content and navigation expansion can improve crawl discovery and provide more useful study resources, but it does not guarantee Google ranking, indexing or traffic. Search Console indexing and performance measurements still require authorized access to the correct `hindi-bible.pages.dev` property.
+
+
+## UECF Hindi Bible reader feature comparison
+
+The public [UECF Hindi Bible reader](https://www.uecf.net/hindibible/) provides book and chapter navigation, search, reading settings, themes, keyboard navigation, favorites and external Bible-version/language entry points. This project adds original, browser-local reading controls to its existing 66-book Hindi corpus:
+- Four reader themes (light, sepia, dark and black) with settings persisted locally in the current browser.
+- Adjustable reading width (narrow/normal/wide), line spacing and reading density, plus the existing font-size control.
+- Keyboard shortcuts: `/` focuses search; left/right arrow keys navigate to previous/next chapters when focus is not inside a form control or dialog.
+- First/last chapter links and an accessible chapter-picker dialog on chapter pages.
+- Book and chapter scoped search, reusing the existing local search index.
+- English and Romanized book-name aliases alongside Hindi names and numeric book codes.
+- Browser-local favorite-book controls and Old/New Testament/Favorites filters in the Books directory and Quick Reader.
+- A tap/click verse action sheet to copy a verse, copy its reference or share it using native device sharing where supported. Existing copy controls, chapter bookmark, progress resume, print, TTS, full-Bible search and offline reading remain in place.
+
+Preferences and favorite-book selections stay in browser localStorage; no account or server profile was added. The new reader layer does not copy UECF's markup, CSS, scripts, fonts, logos, Bible text or media. The Bible version/language selector remains a directory of independent external resources rather than an in-place parallel-translation engine: the project currently publishes one local Hindi Bible text corpus, and additional text versions require verified redistribution rights.
+
+These UI improvements are intended to improve reading usability and return visits. They do not guarantee Google ranking, indexing or traffic. Search Console submission and measured search performance remain separate verification steps.
