@@ -247,7 +247,7 @@ var meta=window.HINDI_BIBLE_BOOK_META||window.BIBLE_BOOKS||[];
 function getBook(code){return meta.find(function(b){return String(b.id||b.code).padStart(2,"0")===String(code).padStart(2,"0");});}
 function prefs(){
  var saved=safeRead(PREF_KEY,{});
- var legacy=Number(localStorage.getItem(FONT_KEY)||"1.08");
+ var legacy=1.08;try{legacy=Number(localStorage.getItem(FONT_KEY)||"1.08");}catch(e){}
  return Object.assign({theme:"light",width:"normal",spacing:"comfortable",density:"comfortable",fontSize:Number.isFinite(legacy)?legacy:1.08},saved||{});
 }
 var state=prefs();
@@ -346,13 +346,16 @@ function addSearchScopes(){
  select.setAttribute("aria-label","खोज का क्षेत्र");
  [["all","पूरी बाइबिल"],["book","इस पुस्तक में"],["chapter","इस अध्याय में"]].forEach(function(item){var o=document.createElement("option");o.value=item[0];o.textContent=item[1];select.append(o);});
  form.append(select);
+ var results=document.createElement("div");results.className="uecf-search-results";results.setAttribute("aria-live","polite");
+ var status=document.createElement("p");status.className="uecf-settings-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ form.insertAdjacentElement("afterend",status);form.insertAdjacentElement("afterend",results);
  form.addEventListener("submit",async function(e){
   if(select.value==="all")return;
   e.preventDefault();e.stopImmediatePropagation();
-  var query=normalize(input.value);var status=document.querySelector("[data-search-status]");var results=document.querySelector("[data-search-results]");
-  if(!query){if(status)status.textContent="खोजने के लिए कोई शब्द लिखें।";return;}
-  if(status)status.textContent=select.options[select.selectedIndex].text+" में खोज रहे हैं…";
-  if(results)results.replaceChildren();
+  var query=normalize(input.value);
+  if(!query){status.textContent="खोजने के लिए कोई शब्द लिखें।";results.replaceChildren();return;}
+  status.textContent=select.options[select.selectedIndex].text+" में खोज रहे हैं…";
+  results.replaceChildren();
   try{
    var rows=await fetch("/data/search-index.json").then(function(r){if(!r.ok)throw new Error("खोज सूची उपलब्ध नहीं है।");return r.json();});
    var found=rows.filter(function(row){return String(row[0]).padStart(2,"0")===match[1]&&(select.value!=="chapter"||Number(row[1])===Number(match[2]))&&normalize(row[3]).includes(query);}).slice(0,60);
