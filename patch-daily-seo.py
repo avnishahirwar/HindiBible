@@ -90,6 +90,25 @@ if sitemap.exists():
         sitemap_text
     )
     sitemap.write_text(sitemap_text, encoding="utf-8")
+home = root / "index.html"
+if home.exists():
+    home_text = home.read_text(encoding="utf-8")
+    home_text = re.sub(
+        r'<meta\s+name=["\']description["\'][^>]*>',
+        '<meta name="description" content="हिंदी बाइबिल ऑनलाइन पढ़ें: 66 पुस्तकें, 1,189 अध्याय और 31,102 पद। खोजें, सुनें और मोबाइल या कंप्यूटर पर ऑफलाइन पढ़ें।">',
+        home_text,
+        count=1,
+        flags=re.I
+    )
+    home_text = home_text.replace(
+        '<h1>पवित्र बाइबिल</h1>',
+        '<h1>पवित्र बाइबिल — हिंदी बाइबिल ऑनलाइन</h1>'
+    )
+    home_text = home_text.replace(
+        '<p>पुराने और नए नियम की सभी 66 पुस्तकें, अध्याय और पद — एक सरल, साफ़ और मोबाइल-अनुकूल हिंदी पाठक में।</p>',
+        '<p>हिंदी बाइबिल ऑनलाइन पढ़ें — पुराने और नए नियम की सभी 66 पुस्तकें, 1,189 अध्याय और 31,102 पद। मोबाइल पर खोजें, सुनें और ऑफलाइन पढ़ने के साधन पाएँ।</p>'
+    )
+    home.write_text(home_text, encoding="utf-8")
 asset = root / "assets" / "hindi-bible-social.svg"
 if not asset.exists() or asset.stat().st_size < 300:
     raise SystemExit("Site-owned Open Graph image missing or too small.")
