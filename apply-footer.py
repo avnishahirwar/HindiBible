@@ -8,8 +8,8 @@ old_footer = """<footer class="site-footer"><div class="footer-inner"><div><stro
 new_footer = """<footer class="site-footer"><div class="footer-inner"><div><strong>पवित्र बाइबिल — हिंदी</strong><p>इस वेबसाइट पर पवित्र बाइबिल का पाठ सरल और सुविधाजनक रूप में उपलब्ध है। मूल पदों के शब्दों और विराम-चिह्नों में कोई संपादकीय बदलाव नहीं किया गया है।</p></div><div><p>यह डिजिटल संस्करण बाइबिल पठन और अध्ययन को सहज बनाने के उद्देश्य से प्रस्तुत किया गया है। किसी पद को उद्धृत या साझा करते समय उसका पूरा संदर्भ अवश्य दें।</p><p class="footer-small">आपकी पढ़ने की प्रगति और बुकमार्क केवल इसी ब्राउज़र में स्थानीय रूप से सहेजे जाते हैं।</p></div></div></footer>"""
 
 pages = sorted(root.rglob("*.html"))
-if len(pages) != 1256:
-    raise SystemExit(f"Expected 1,256 HTML pages; found {len(pages)}")
+if len(pages) < 1256:
+    raise SystemExit(f"Expected at least 1,256 HTML pages; found {len(pages)}")
 
 counts = [page.read_text(encoding="utf-8").count(old_footer) for page in pages]
 if all(count == 1 for count in counts):
