@@ -574,6 +574,46 @@ youtube_body='''<header class="hero"><p class="kicker">Hindi Bible Video Channel
 <section class="note">YouTube content, ads, availability and terms are managed by YouTube and each channel owner. External links do not imply an official partnership or endorsement.</section>'''
 write("study/youtube/index.html",page("हिंदी बाइबिल YouTube चैनल और वीडियो","हिंदी Bible video channels और public Gospel video library के original links।","/study/youtube/",youtube_body))
 
+# Original Bible Questions & Answers. These short answers are study starting points,
+# with local Bible chapter links and a searchable, accessible directory.
+BIBLE_QA = [
+("इस वेबसाइट में कितनी बाइबिल पुस्तकें हैं?","इस वेबसाइट पर उपलब्ध पाठ में 66 पुस्तकें हैं—पुराने नियम में 39 और नए नियम में 27। कुछ ईसाई परंपराओं में अतिरिक्त पुस्तकें भी शामिल होती हैं; इसलिए इस संख्या को सभी बाइबिल परंपराओं पर लागू नहीं करना चाहिए।","/books/"),
+("पुराना नियम और नया नियम क्या हैं?","पुराने नियम में सृष्टि, इस्राएल का इतिहास, व्यवस्था, कविता, ज्ञान और भविष्यद्वक्ताओं के लेखन शामिल हैं। नया नियम यीशु के जीवन और शिक्षा, आरंभिक कलीसिया और प्रेरितों के पत्रों पर केंद्रित है।","/bible/40/1.html"),
+("सुसमाचार का अर्थ क्या है?","सुसमाचार का अर्थ शुभ समाचार है। नए नियम में यह यीशु मसीह, उनके जीवन, मृत्यु और पुनरुत्थान से जुड़ी घोषणा है। मत्ती, मरकुस, लूका और यूहन्ना इसे अपने-अपने साहित्यिक दृष्टिकोण से प्रस्तुत करते हैं।","/bible/41/1.html"),
+("यीशु मसीह कौन हैं?","मसीही विश्वास में यीशु मसीह परमेश्वर के पुत्र और उद्धारकर्ता माने जाते हैं। उनके जीवन और शिक्षा का वर्णन चारों सुसमाचारों में मिलता है। उनके बारे में अध्ययन करते समय संबंधित अध्याय और पूरा संदर्भ पढ़ें।","/bible/43/1.html"),
+("बाइबिल में विश्वास का क्या अर्थ है?","विश्वास भरोसा, निष्ठा और परमेश्वर पर निर्भर रहने से जुड़ा है। इसका अर्थ प्रश्न न करना या बिना सोचे किसी दावे को स्वीकार करना नहीं। इब्रानियों 11 और याकूब 2 को साथ पढ़कर विश्वास और व्यवहार के संबंध पर विचार करें।","/bible/58/11.html"),
+("प्रार्थना क्या है?","प्रार्थना परमेश्वर के सामने धन्यवाद, विनती, स्वीकारोक्ति, प्रश्न और भरोसा व्यक्त करने का अभ्यास है। बाइबिल में व्यक्तिगत और सामूहिक प्रार्थना, स्तुति और विलाप के उदाहरण मिलते हैं।","/bible/40/6.html"),
+("पवित्र आत्मा के बारे में कहाँ पढ़ें?","नए नियम में पवित्र आत्मा की भूमिका यीशु की शिक्षा, प्रेरितों के काम और पत्रों में आती है। यूहन्ना 14–16 और प्रेरितों के काम 2 को उनके अपने संदर्भ में पढ़ें।","/bible/43/14.html"),
+("दृष्टान्त क्या होता है?","दृष्टान्त एक छोटी कहानी या तुलना है जिसके माध्यम से कोई शिक्षा या प्रश्न सामने रखा जाता है। यीशु के दृष्टान्त पढ़ते समय श्रोताओं की स्थिति, कहानी का संदर्भ और उसके मुख्य विचार को पहचानें। हर छोटे विवरण का अलग प्रतीकात्मक अर्थ मान लेना जरूरी नहीं।","/bible/42/15.html"),
+("बाइबिल को संदर्भ में क्यों पढ़ना चाहिए?","किसी पद का अर्थ उसके अनुच्छेद, पुस्तक, लेखक के उद्देश्य और मूल पाठकों से जुड़ा होता है। संदर्भ से अलग उद्धरण गलत निष्कर्ष दे सकता है। पहले पूरा अध्याय पढ़ें और फिर संबंधित अंश पर लौटें।","/study/articles/read-the-bible-in-context/"),
+("भजन संहिता की पुस्तक किस प्रकार की है?","भजन संहिता में स्तुति, धन्यवाद, विलाप, प्रार्थना और भरोसे से जुड़े काव्यात्मक गीत हैं। अलग-अलग भजन अलग भावनाएँ और परिस्थितियाँ व्यक्त करते हैं; हर भजन को उसके अपने स्वर और संदर्भ में पढ़ें।","/bible/19/23.html"),
+("नीतिवचन की पुस्तक किस बारे में है?","नीतिवचन ज्ञान, वाणी, काम, संबंध, न्याय और विवेक से जुड़ी शिक्षा देता है। छोटे कथनों को पढ़ते समय उनकी साहित्यिक शैली और पुस्तक के व्यापक उद्देश्य को ध्यान में रखें।","/bible/20/3.html"),
+("शिष्य और प्रेरित में क्या अंतर है?","शिष्य वह है जो किसी गुरु से सीखता और उसका अनुसरण करता है। प्रेरित शब्द भेजे गए प्रतिनिधि के अर्थ में आता है। नए नियम में बारह प्रेरितों के साथ व्यापक शिष्य-समुदाय का भी उल्लेख मिलता है।","/bible/44/1.html"),
+("बपतिस्मा के बारे में कहाँ पढ़ें?","नए नियम में बपतिस्मा विश्वास, पश्चाताप, समुदाय और यीशु के शिष्यत्व से जुड़ा है। विभिन्न मसीही परंपराओं में बपतिस्मा के समय, स्वरूप और धार्मिक अर्थ की कुछ व्याख्याएँ अलग हो सकती हैं। संबंधित पाठ पढ़ें और अपनी स्थानीय कलीसिया की शिक्षा भी समझें।","/bible/40/28.html"),
+("मन फिराने का अर्थ क्या है?","मन फिराने में अपने गलत रास्ते को पहचानना, उसे स्वीकारना और दिशा बदलना शामिल है। यह केवल पछतावे की भावना नहीं; जहाँ संभव और सुरक्षित हो वहाँ जिम्मेदारी लेना, सुधार करना और व्यवहार बदलना भी जरूरी हो सकता है।","/bible/41/1.html"),
+("अनुग्रह क्या है?","अनुग्रह परमेश्वर की कृपा और दया को व्यक्त करता है। पौलुस के पत्रों में अनुग्रह, विश्वास और अच्छे कामों के संबंध पर चर्चा होती है। इफिसियों 2 को उसके पूरे तर्क के साथ पढ़ें।","/bible/49/2.html"),
+("उद्धार का अर्थ क्या है?","उद्धार बाइबिल का केंद्रीय विषय है और इसमें पाप, क्षमा, अनुग्रह, विश्वास तथा नए जीवन के विषय आते हैं। अलग-अलग पुस्तकें इसे अलग दृष्टिकोण से समझाती हैं; किसी एक पद को पूरे विषय का विकल्प न मानें।","/bible/43/3.html"),
+("बाइबिल पढ़ना कहाँ से शुरू करें?","नए पाठक मरकुस या लूका के सुसमाचार से शुरुआत कर सकते हैं। पुस्तक को क्रम से पढ़ें, छोटे अनुच्छेद चुनें और हर अंश के आसपास का संदर्भ देखें। प्रश्न लिखें और संबंधित अध्यायों को जोड़ें।","/reader/"),
+("एक अध्याय का अध्ययन कैसे करें?","पहले अध्याय को पूरा पढ़ें। फिर पात्र, बार-बार आने वाले शब्द, कारण-परिणाम, प्रश्न और मुख्य विचार नोट करें। संदर्भ स्पष्ट न हो तो उससे पहले और बाद का पाठ पढ़ें। एक प्रश्न और एक व्यावहारिक सीख लिखें।","/study/worksheets/")
+]
+
+def render_bible_questions():
+    path="/study/questions/"
+    sections=[]
+    entities=[]
+    for number,(question,answer,link) in enumerate(BIBLE_QA,1):
+        sections.append('<section class="faq"><h2>'+str(number)+'. '+escape(question)+'</h2><p>'+escape(answer)+'</p><a href="'+escape(link,quote=True)+'">संबंधित अध्याय / अध्ययन खोलें →</a></section>')
+        entities.append({"@type":"Question","name":question,"acceptedAnswer":{"@type":"Answer","text":answer}})
+    body=f\\'''<header class="hero"><p class="kicker">Hindi Bible Questions & Answers</p><h1>बाइबिल सवाल-जवाब हिंदी में</h1>
+<p>बाइबिल, विश्वास, प्रार्थना, अध्ययन और मसीही जीवन से जुड़े सामान्य प्रश्नों के संदर्भ-आधारित उत्तर। हर उत्तर के साथ आगे पढ़ने का मार्ग दिया गया है।</p>
+<div class="meta">{len(BIBLE_QA)} प्रश्न · मौलिक हिंदी उत्तर · स्थानीय बाइबिल संदर्भ</div></header>
+<section class="panel"><label for="questionSearch">अपना प्रश्न खोजें</label><input id="questionSearch" type="search" placeholder="उदाहरण: प्रार्थना, विश्वास, अनुग्रह">
+<p id="questionCount" class="status" aria-live="polite"></p>{''.join(sections)}</section>
+<section class="note">कुछ विषयों की व्याख्या विभिन्न मसीही परंपराओं में अलग हो सकती है। इन उत्तरों को अध्ययन की शुरुआत मानें; संबंधित बाइबिल अनुच्छेद और अपने विश्वसनीय अध्ययन स्रोतों को भी देखें।</section>\\'''
+    script=r'''(()=>{const s=document.getElementById("questionSearch"),items=[...document.querySelectorAll(".faq")],c=document.getElementById("questionCount");function filter(){const q=s.value.trim().toLocaleLowerCase("hi");let n=0;items.forEach(x=>{const ok=x.textContent.toLocaleLowerCase("hi").includes(q);x.hidden=!ok;if(ok)n++;});c.textContent=n+" प्रश्न दिखाई दे रहे हैं।";}s.addEventListener("input",filter);filter();})();'''
+    schema={"@context":"https://schema.org","@type":"FAQPage","name":"बाइबिल सवाल-जवाब हिंदी में","inLanguage":"hi","url":BASE+path,"mainEntity":entities,"isAccessibleForFree":True}
+    write("study/questions/index.html",page("बाइबिल सवाल-जवाब — हिंदी में 18 प्रश्न","बाइबिल, विश्वास, प्रार्थना और मसीही जीवन के 18 प्रश्नों के मौलिक हिंदी उत्तर।",path,body,script,schema))
+
 # Make the expanded directory visible from the Study Center without replacing the earlier content.
 hub=ROOT/"study"/"index.html"
 if not hub.exists():
@@ -590,6 +630,7 @@ if 'href="/study/sermons/"' not in hub_text:
 <a class="resource-card" href="/study/audio-sermons/"><strong>Audio Sermons</strong><p>हिंदी संदेश और public podcast के मूल links।</p></a>
 <a class="resource-card" href="/study/radio/"><strong>हिंदी मसीही रेडियो</strong><p>Live radio stations के मूल players।</p></a>
 <a class="resource-card" href="/study/youtube/"><strong>YouTube और वीडियो</strong><p>Public Hindi Bible channels और video resources।</p></a>
+<a class="resource-card" href="/study/questions/"><strong>बाइबिल सवाल-जवाब</strong><p>18 सामान्य प्रश्नों के उत्तर और संबंधित अध्याय।</p></a>
 </div></section>'''
     marker='<footer class="local-note">'
     if marker not in hub_text:
@@ -622,10 +663,10 @@ NEW_PATHS = (
 ["/study/sermons/"+s["slug"]+"/" for s in SERMONS]+
 ["/study/stories/"]+["/study/stories/"+s["slug"]+"/" for s in STORIES]+
 ["/study/characters/"]+["/study/characters/"+c["slug"]+"/" for c in CHARACTERS]+
-["/study/verses/","/study/affirmations/","/study/daily-bread/","/study/audio-sermons/","/study/radio/","/study/youtube/"]
+["/study/verses/","/study/affirmations/","/study/daily-bread/","/study/audio-sermons/","/study/radio/","/study/youtube/","/study/questions/"]
 )
-if len(NEW_PATHS)!=43:
-    raise SystemExit("Expected 43 new BibleVani-inspired pages; got "+str(len(NEW_PATHS)))
+if len(NEW_PATHS)!=44:
+    raise SystemExit("Expected 44 new BibleVani-inspired pages; got "+str(len(NEW_PATHS)))
 sitemap=ROOT/"sitemap.xml"
 if not sitemap.exists(): raise SystemExit("sitemap.xml missing; refusing to publish without sitemap validation.")
 sm=sitemap.read_text(encoding="utf-8")
@@ -656,4 +697,4 @@ if len(SERMONS)!=6 or len(STORIES)!=12 or len(CHARACTERS)!=15 or sum(len(x[1]) f
     raise SystemExit("Feature catalog count validation failed.")
 if not (ROOT/"bible"/"01"/"1.html").exists() or not (ROOT/"bible"/"66"/"22.html").exists():
     raise SystemExit("Bible text endpoints missing.")
-print("BibleVani-inspired original resources generated: 43 pages; 6 sermon outlines plus browser-local builder, 12 Bible story guides, 15 character biographies, 50 verse references, 15 reflection prompts, 7-day Daily Bread, audio-sermon/radio/YouTube directories. Existing Bible text untouched; sitemap and internal links verified.")
+print("BibleVani-inspired original resources generated: 44 pages; 6 sermon outlines plus browser-local builder, 12 Bible story guides, 15 character biographies, 50 verse references, 15 reflection prompts, 7-day Daily Bread, audio-sermon/radio/YouTube directories and 18 Bible Q&As. Existing Bible text untouched; sitemap and internal links verified.")
