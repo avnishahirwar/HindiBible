@@ -61,3 +61,4 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - Recorded audio, radio, music, podcasts and AI-generated theological answers are not included in this release; browser-native text-to-speech is the listening aid.
 
 <!-- Reading plan build validation update -->
+<!-- Sajeeva-inspired original study tools build validation update -->
