@@ -153,6 +153,15 @@ input,select{max-width:100%;padding:10px;border:1px solid #b9c6d4;border-radius:
         about_sitemap.write_text(about_sitemap_text, encoding="utf-8")
 else:
     about_html = about_page.read_text(encoding="utf-8")
+
+# Add the requested name as a neutral acknowledgement; do not assign an unconfirmed title or role.
+name_credit = '<section class="section panel" id="anjali-ahirwar-credit" aria-labelledby="anjali-ahirwar-title"><h2 id="anjali-ahirwar-title">विशेष उल्लेख</h2><p><strong>Anjali Ahirwar</strong></p></section>'
+if 'id="anjali-ahirwar-credit"' not in about_html:
+    if "</main>" not in about_html:
+        raise SystemExit("About page main element missing; refusing to add the name outside page content.")
+    about_html = about_html.replace("</main>", name_credit + "\\n</main>", 1)
+    about_page.write_text(about_html, encoding="utf-8")
+
 donation_section = r'''
 <section class="section" id="donate" aria-labelledby="donate-title">
   <div class="panel">
@@ -448,6 +457,10 @@ if 'href="/about/#subscribe"' not in apps_html:
     out.write_text(apps_html, encoding="utf-8")
 
 homepage_text = homepage.read_text(encoding="utf-8")
+if 'id="anjali-ahirwar-credit"' not in homepage_text:
+    homepage_credit = '<section class="section" id="anjali-ahirwar-credit"><p><strong>विशेष उल्लेख: Anjali Ahirwar</strong></p></section>'
+    homepage_text = homepage_text.replace("</main>", homepage_credit + "</main>", 1)
+    homepage.write_text(homepage_text, encoding="utf-8")
 if 'class="section supporter-home-cta"' not in homepage_text:
     supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/about/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
     homepage_text = homepage_text.replace("</main>", supporter_cta + "</main>", 1)
