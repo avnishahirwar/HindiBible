@@ -242,7 +242,7 @@ for p in NEW_PATHS:
 for p in NEW_PATHS:
     if BASE+p not in sm: raise SystemExit("Missing sitemap URL: "+p)
 library=(ROOT/"study/bibleproject/index.html").read_text(encoding="utf-8")
-if library.count('class="video-item"')!=180:
+if library.count('class="video-card video-item"')!=180:
     raise SystemExit("Rendered video cards count is not 180.")
 for rel in ["bible/01/1.html","bible/40/1.html","bible/66/22.html"]:
     if not (ROOT/rel).exists(): raise SystemExit("Bible chapter target missing: "+rel)
