@@ -19,6 +19,7 @@
 - 23 शब्दों का हिंदी बाइबिल शब्दकोश, संदर्भ सहित
 - /media/ पर हिंदी Bible versions, आधिकारिक Audio Bible, 24×7 Hindi Radio और Gospel/Jesus video संसाधनों का हिंदी hub
 - /playlists/ पर 66 पुस्तकों और 1,189 अध्यायों से अपनी पठन सूची बनाना, स्थानीय रूप से सहेजना और shareable URL से साझा करना
+- /verse-cards/ पर वचन को पांच डिजाइन थीम और तीन आकारों में PNG इमेज बनाना, डाउनलोड करना और समर्थित फोन पर साझा करना
 - ब्राउज़र की उपलब्ध हिंदी आवाज़ से पढ़कर सुनना; यह रिकॉर्डेड ऑडियो स्ट्रीम नहीं है
 - बुकमार्क और पिछला पढ़ा अध्याय ब्राउज़र में स्थानीय रूप से सहेजना
 - फ़ॉन्ट आकार बदलना, पद कॉपी करना और प्रिंट
@@ -60,6 +61,7 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-sajeeva-part1.b64`, `add-sajeeva-part2.b64` and `add-sajeeva-part3.b64` generate Daily Highlights, the 365-day plan, 23 Hindi dictionary terms and detail pages.
 - `add-hindibible-media.py` adds the original Hindi media directory, verified partner links for Bible versions, recorded audio, radio, five video categories and homepage links.
 - `add-hindibible-playlists.py` adds a local-first shareable chapter playlist builder; the shared URL contains only chapter references and no user data is sent to a server.
+- `add-verse-cards.py` adds a browser Canvas PNG verse-card maker with five themes, square/story/landscape sizes, download and native share support; no image or user data is uploaded.
 - `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media and playlist pages.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
