@@ -94,9 +94,9 @@ print("Created /apps/ with Android, PWA/home-screen and desktop offline options;
 # Add a visible, transparent donation section without activating an unverified payment destination.
 # The payment destination is intentionally empty until the site owner supplies a verified UPI ID
 # or a real HTTPS payment link. The build and page must never publish a placeholder payment route.
-about_page = root / "about" / "index.html"
+about_page = out  # Reuse the existing /apps/ page; do not depend on a missing /about/ route
 if not about_page.exists():
-    raise SystemExit("about/index.html missing; refusing to add an orphan donation section.")
+    raise SystemExit("apps/index.html missing; refusing to add an orphan donation section.")
 about_html = about_page.read_text(encoding="utf-8")
 donation_section = r'''
 <section class="section" id="donate" aria-labelledby="donate-title">
@@ -191,7 +191,7 @@ donation_section = r'''
 '''
 if 'id="donate"' not in about_html:
     if "</main>" not in about_html:
-        raise SystemExit("about/index.html missing </main>; refusing unsafe donation insertion.")
+        raise SystemExit("apps/index.html missing </main>; refusing unsafe donation insertion.")
     about_html = about_html.replace("</main>", donation_section + "\n</main>", 1)
     about_page.write_text(about_html, encoding="utf-8")
 else:
@@ -202,15 +202,15 @@ else:
 main_nav_count = 0
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'href="/about/#donate"' in page_text:
+    if 'href="/apps/#donate"' in page_text:
         pass
     def add_donate_link(match):
         global main_nav_count
         main_nav_count += 1
         nav_open, nav_body, nav_close = match.group(1), match.group(2), match.group(3)
-        if 'href="/about/#donate"' in nav_body:
+        if 'href="/apps/#donate"' in nav_body:
             return match.group(0)
-        return nav_open + nav_body + '<a href="/about/#donate">दान करें</a>' + nav_close
+        return nav_open + nav_body + '<a href="/apps/#donate">दान करें</a>' + nav_close
     updated = re.sub(
         r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
         add_donate_link,
@@ -225,7 +225,7 @@ for page in sorted(root.rglob("*.html")):
 apps_html = out.read_text(encoding="utf-8")
 apps_html = apps_html.replace(
     '<a href="/downloads/">ऑफलाइन पैक</a></nav>',
-    '<a href="/downloads/">ऑफलाइन पैक</a><a href="/about/#donate">दान करें</a></nav>'
+    '<a href="/downloads/">ऑफलाइन पैक</a><a href="/apps/#donate">दान करें</a></nav>'
 )
 out.write_text(apps_html, encoding="utf-8")
 
@@ -233,7 +233,7 @@ out.write_text(apps_html, encoding="utf-8")
 homepage = root / "index.html"
 homepage_text = homepage.read_text(encoding="utf-8")
 if 'class="section donation-home-cta"' not in homepage_text:
-    cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/about/#donate">दान और सहयोग के बारे में जानें →</a></section>'
+    cta = '<section class="section donation-home-cta"><h2>इस निःशुल्क हिंदी बाइबिल वेबसाइट को सहयोग दें</h2><p>यदि यह वेबसाइट आपके लिए उपयोगी है, तो इसके रखरखाव और विकास में स्वैच्छिक योगदान के बारे में पढ़ें।</p><a class="btn" href="/apps/#donate">दान और सहयोग के बारे में जानें →</a></section>'
     marker = '<section class="section site-policy-links">'
     if marker in homepage_text:
         homepage_text = homepage_text.replace(marker, cta + marker, 1)
@@ -366,7 +366,7 @@ membership_section = r'''
 '''
 if 'id="subscribe"' not in about_html:
     if "</main>" not in about_html:
-        raise SystemExit("About page main element missing; refusing unsafe membership insertion.")
+        raise SystemExit("Apps page main element missing; refusing unsafe membership insertion.")
     about_html = about_html.replace("</main>", membership_section + "\n</main>", 1)
     about_page.write_text(about_html, encoding="utf-8")
 else:
@@ -376,42 +376,42 @@ else:
 # Add a separate navigation entry for subscription while preserving existing items.
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'class="main-nav"' in page_text and 'href="/about/#subscribe"' not in page_text:
+    if 'class="main-nav"' in page_text and 'href="/apps/#subscribe"' not in page_text:
         page_text = re.sub(
             r'(<nav\b[^>]*class=["\'][^"\']*\bmain-nav\b[^"\']*["\'][^>]*>)(.*?)(</nav>)',
-            lambda m: m.group(1) + m.group(2) + '<a href="/about/#subscribe">सदस्यता</a>' + m.group(3),
+            lambda m: m.group(1) + m.group(2) + '<a href="/apps/#subscribe">सदस्यता</a>' + m.group(3),
             page_text, count=1, flags=re.I | re.S
         )
         page.write_text(page_text, encoding="utf-8")
 
 apps_html = out.read_text(encoding="utf-8")
-if 'href="/about/#subscribe"' not in apps_html:
+if 'href="/apps/#subscribe"' not in apps_html:
     apps_html = apps_html.replace(
-        '<a href="/about/#donate">दान करें</a></nav>',
-        '<a href="/about/#donate">दान करें</a><a href="/about/#subscribe">सदस्यता</a></nav>'
+        '<a href="/apps/#donate">दान करें</a></nav>',
+        '<a href="/apps/#donate">दान करें</a><a href="/apps/#subscribe">सदस्यता</a></nav>'
     )
     out.write_text(apps_html, encoding="utf-8")
 
 homepage_text = homepage.read_text(encoding="utf-8")
 if 'class="section supporter-home-cta"' not in homepage_text:
-    supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/about/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
+    supporter_cta = '<section class="section supporter-home-cta"><h2>हिंदी बाइबिल के सहयोगी बनें</h2><p>मासिक या वार्षिक स्वैच्छिक सहयोग से वेबसाइट के रखरखाव में मदद करें। बाइबिल पठन सभी के लिए निःशुल्क है।</p><a class="btn" href="/apps/#subscribe">सहयोगी सदस्यता देखें →</a></section>'
     homepage_text = homepage_text.replace("</main>", supporter_cta + "</main>", 1)
     homepage.write_text(homepage_text, encoding="utf-8")
 
 # Build-time safeguards: no placeholder payment destination and no active payment button without setup.
 final_about = about_page.read_text(encoding="utf-8")
 if final_about.count('id="donate"') != 1:
-    raise SystemExit("Donation section must appear exactly once on the About page.")
+    raise SystemExit("Donation section must appear exactly once on the Apps page.")
 if 'donationUpiId = ""' not in final_about or 'donationPaymentUrl = ""' not in final_about:
     raise SystemExit("Unverified payment destination found; review before activating donations.")
 if 'aria-disabled="true"' not in final_about or 'भुगतान अभी सक्रिय नहीं है' not in final_about:
     raise SystemExit("Donation must remain visibly disabled until the real payment destination is configured.")
 if 'href="javascript:' in final_about or 'example@upi' in final_about or 'your-upi-id' in final_about:
     raise SystemExit("Placeholder or unsafe donation URL detected.")
-if 'href="/about/#donate"' not in homepage_text:
+if 'href="/apps/#donate"' not in homepage_text:
     raise SystemExit("Homepage donation discovery link missing.")
 for page in sorted(root.rglob("*.html")):
     page_text = page.read_text(encoding="utf-8")
-    if 'class="main-nav"' in page_text and 'href="/about/#donate"' not in page_text:
+    if 'class="main-nav"' in page_text and 'href="/apps/#donate"' not in page_text:
         raise SystemExit("Donation navigation link missing from shared main navigation: " + str(page))
 print("Donation section verified: homepage CTA, shared navigation, 4 suggested amounts, custom amount validation, and safely disabled payment until a verified destination is configured.")
