@@ -220,6 +220,7 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
 .uecf-reader-match .fav-toggle {font-size:1.3rem;min-width:36px;color:#a16d20;}
 .uecf-book-fav {border:1px solid var(--pref-line);background:transparent;border-radius:9px;color:#a16d20;cursor:pointer;font-size:1.2rem;min-width:36px;min-height:34px;}
 .book-heading {align-items:center;}
+.book-title{display:flex;flex-direction:column;min-width:0;gap:1px}.book-en{font-size:.8rem;font-weight:500;color:var(--pref-muted)}
 .uecf-verse-action-dialog {width:min(94vw,440px);max-width:440px;margin:auto;border:1px solid var(--pref-line);border-radius:17px;padding:18px;background:var(--pref-card);color:var(--pref-ink);}
 .uecf-verse-action-dialog::backdrop {background:rgba(10,18,30,.55);}
 .uecf-verse-action-dialog button {width:100%;margin-top:8px;min-height:43px;border-radius:9px;border:1px solid var(--pref-line);background:var(--pref-bg);color:var(--pref-ink);font:inherit;cursor:pointer;}
@@ -394,7 +395,7 @@ function addVerseActionSheet(){
  dialog.querySelector("[data-share-action]").addEventListener("click",async function(){
   if(!selected)return;var data={title:selected.reference,text:selected.reference+" — "+selected.text,url:location.origin+location.pathname+"#"+selected.verseId};
   if(navigator.share){try{await navigator.share(data);dialog.querySelector("#verseActionStatus").textContent="साझा करने का पैनल खुला।";}catch(e){if(e.name!=="AbortError")dialog.querySelector("#verseActionStatus").textContent="साझा करना उपलब्ध नहीं है।";}}
-  else{try{await navigator.clipboard.writeText(data.text+"\n"+location.href);dialog.querySelector("#verseActionStatus").textContent="साझा करने के लिए पाठ कॉपी हो गया।";}catch(e){dialog.querySelector("#verseActionStatus").textContent="इस ब्राउज़र में share उपलब्ध नहीं है।";}}
+  else{try{await navigator.clipboard.writeText(data.text+"\n"+data.url);dialog.querySelector("#verseActionStatus").textContent="साझा करने के लिए पाठ कॉपी हो गया।";}catch(e){dialog.querySelector("#verseActionStatus").textContent="इस ब्राउज़र में share उपलब्ध नहीं है।";}}
  });
 }
 function addKeyboardNavigation(){
@@ -510,6 +511,14 @@ def add_book_favorites(html):
             header = re.sub(r'data-search="[^"]*"', 'data-search="' + alias_attr + '"', header)
         else:
             header = header.replace('data-search="' + search + '"', 'data-code="' + code + '" data-search="' + alias_attr + '"')
+        if 'class="book-title"' not in body:
+            body = re.sub(
+                r'(<div class="book-heading">)\\s*(<h2>[^<]*</h2>)',
+                lambda m: m.group(1) + '<div class="book-title">' + m.group(2) +
+                    '<small class="book-en" lang="en">' + escape(item["nameEn"]) + '</small></div>',
+                body,
+                count=1
+            )
         if "data-book-fav" not in body:
             body = re.sub(
                 r'(<div class="book-heading">[\s\S]*?<span>[^<]*</span>)',
@@ -634,8 +643,90 @@ def add_chapter_page(path, html):
     # a full 66-book JSON blob on each of the 1,189 chapter pages.
     return html
 
+def add_advanced_search_filters():
+    page = ROOT / "search" / "index.html"
+    js_path = ROOT / "assets" / "site.js"
+    if not page.exists() or not js_path.exists():
+        raise SystemExit("Advanced search page or site.js is missing.")
+    html = page.read_text(encoding="utf-8")
+    js = js_path.read_text(encoding="utf-8")
+    if 'name="group"' not in html:
+        marker = '</select></label><button type="submit">खोजें</button></form>'
+        if marker not in html:
+            raise SystemExit("Advanced-search filter insertion point missing.")
+        fields = '''</select></label>
+<label>पुस्तक-समूह<select name="group">
+<option value="all">सभी समूह</option>
+<option value="gospels">सुसमाचार (Gospels)</option>
+<option value="pauline">पौलुस के पत्र (Pauline)</option>
+<option value="prophets">भविष्यद्वक्ता (Prophets)</option>
+<option value="pentateuch">व्यवस्था की पाँच पुस्तकें (Pentateuch)</option>
+<option value="poetry">काव्य और ज्ञान (Poetry)</option>
+<option value="historical">ऐतिहासिक पुस्तकें (Historical)</option>
+<option value="general_epistles">सामान्य पत्र (General Epistles)</option>
+</select></label>
+<label>अध्याय<select name="chapter" disabled><option value="all">पहले पुस्तक चुनें</option></select></label>
+<button type="submit">खोजें</button></form>'''
+        html = html.replace(marker, fields, 1)
+    if 'id="uecf-search-filter-script"' not in html:
+        script = r'''<script id="uecf-search-filter-script">
+(()=> {
+ const form=document.querySelector('[data-advanced-search]');if(!form)return;
+ const book=form.elements.book,chapter=form.elements.chapter;
+ const books=window.BIBLE_BOOKS||[];
+ function fill(){
+  const item=books.find(x=>x.id===book.value);
+  const prior=chapter.value;
+  chapter.replaceChildren();
+  const all=document.createElement('option');all.value='all';all.textContent=item?'सभी अध्याय':'पहले पुस्तक चुनें';chapter.append(all);
+  if(!item){chapter.disabled=true;return;}
+  for(let n=1;n<=item.chapters;n++){const o=document.createElement('option');o.value=String(n);o.textContent='अध्याय '+n;chapter.append(o);}
+  chapter.disabled=false;
+  if(prior!=='all'&&Number(prior)<=item.chapters)chapter.value=prior;
+ }
+ book.addEventListener('change',fill);fill();
+})();
+</script>'''
+        html = html.replace("</body>", script + "</body>", 1)
+    old = "const bookFilter=form.elements.book.value,testament=form.elements.testament.value;const books=new Map((window.BIBLE_BOOKS||[]).map(b=>[b.id,b]));"
+    new = """const bookFilter=form.elements.book.value,testament=form.elements.testament.value,chapterFilter=form.elements.chapter?.value||'all',groupFilter=form.elements.group?.value||'all';const books=new Map((window.BIBLE_BOOKS||[]).map(b=>[b.id,b]));const groupBooks={gospels:['40','41','42','43'],pauline:['45','46','47','48','49','50','51','52','53','54','55','56','57'],prophets:['23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39'],pentateuch:['01','02','03','04','05'],poetry:['18','19','20','21','22'],historical:['06','07','08','09','10','11','12','13','14','15','16','17','44'],general_epistles:['58','59','60','61','62','63','64','65']};"""
+    if old in js:
+        js = js.replace(old, new, 1)
+    elif "groupBooks[groupFilter]" not in js:
+        raise SystemExit("Advanced-search filter initialization point missing.")
+    old_filter = "if(bookFilter!=='all'&&id!==bookFilter)continue;if(testament!=='all'&&b?.testament!==testament)continue;"
+    new_filter = "if(bookFilter!=='all'&&id!==bookFilter)continue;if(testament!=='all'&&b?.testament!==testament)continue;if(chapterFilter!=='all'&&String(ch)!==chapterFilter)continue;if(groupFilter!=='all'&&!(groupBooks[groupFilter]||[]).includes(id))continue;"
+    if old_filter in js:
+        js = js.replace(old_filter, new_filter, 1)
+    elif "groupBooks[groupFilter]" not in js:
+        raise SystemExit("Advanced-search row filter point missing.")
+    page.write_text(html, encoding="utf-8")
+    js_path.write_text(js, encoding="utf-8")
+
+def add_telugu_resources():
+    page = ROOT / "languages" / "index.html"
+    if not page.exists():
+        raise SystemExit("Language directory missing.")
+    html = page.read_text(encoding="utf-8")
+    additions = [
+        ('https://www.uecf.net/bible/', 'Telugu Bible (BSI)', 'तेलुगु बाइबिल का बाहरी पठन संसाधन; पाठ मूल प्रदाता पर खुलता है।'),
+        ('https://www.uecf.net/wbtc/', 'Telugu Bible (WBTC)', 'तेलुगु WBTC संस्करण का बाहरी पठन संसाधन।')
+    ]
+    for url, title, description in additions:
+        if url in html:
+            continue
+        card = '<a class="link-card" href="' + url + '" target="_blank" rel="noopener noreferrer"><strong>' + title + '</strong><span>' + description + '</span></a>'
+        marker = '</div></section>'
+        idx = html.find(marker)
+        if idx < 0:
+            raise SystemExit("Language directory card grid closing marker missing.")
+        html = html[:idx] + card + html[idx:]
+    page.write_text(html, encoding="utf-8")
+
 def main():
     add_assets()
+    add_advanced_search_filters()
+    add_telugu_resources()
     # Books directory: broaden search and add browser-local favourite filters.
     books_page = ROOT / "books" / "index.html"
     if not books_page.exists():
