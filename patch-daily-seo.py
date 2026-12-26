@@ -47,14 +47,14 @@ for html_path in sorted(root.rglob("*.html")):
     source = source.replace('href="https://hindi-bible.pages.dev/index.html"', 'href="https://hindi-bible.pages.dev/"')
     source = source.replace('href="/index.html"', 'href="/"')
     source = re.sub(
-        r'((?:href|content)=["\'])(https://hindi-bible\\.pages\\.dev)?(/bible/\\d{2}/\\d+)\\.html([?#][^"\']*)?(["\'])',
-        r'\\1\\2\\3\\4\\5',
+        r'((?:href|content)=["\'])(https://hindi-bible\.pages\.dev)?(/bible/\d{2}/\d+)\.html([?#][^"\']*)?(["\'])',
+        r'\1\2\3\4\5',
         source,
         flags=re.I
     )
     source = re.sub(
-        r'((?:href|content)=["\'])(https://hindi-bible\\.pages\\.dev)?(/bible/\\d{2})/index\\.html(["\'])',
-        r'\\1\\2\\3/\\4',
+        r'((?:href|content)=["\'])(https://hindi-bible\.pages\.dev)?(/bible/\d{2})/index\.html(["\'])',
+        r'\1\2\3/\4',
         source,
         flags=re.I
     )
@@ -82,8 +82,8 @@ sitemap = root / "sitemap.xml"
 if sitemap.exists():
     sitemap_text = sitemap.read_text(encoding="utf-8")
     sitemap_text = re.sub(
-        r'(<loc>https://hindi-bible\\.pages\\.dev/bible/\\d{2}/\\d+)\\.html(</loc>)',
-        r'\\1\\2',
+        r'(<loc>https://hindi-bible\.pages\.dev/bible/\d{2}/\d+)\.html(</loc>)',
+        r'\1\2',
         sitemap_text
     )
     sitemap.write_text(sitemap_text, encoding="utf-8")
