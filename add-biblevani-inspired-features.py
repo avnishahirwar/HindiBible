@@ -604,15 +604,17 @@ def render_bible_questions():
     for number,(question,answer,link) in enumerate(BIBLE_QA,1):
         sections.append('<section class="faq"><h2>'+str(number)+'. '+escape(question)+'</h2><p>'+escape(answer)+'</p><a href="'+escape(link,quote=True)+'">संबंधित अध्याय / अध्ययन खोलें →</a></section>')
         entities.append({"@type":"Question","name":question,"acceptedAnswer":{"@type":"Answer","text":answer}})
-    body=f\\'''<header class="hero"><p class="kicker">Hindi Bible Questions & Answers</p><h1>बाइबिल सवाल-जवाब हिंदी में</h1>
+    body=f'''<header class="hero"><p class="kicker">Hindi Bible Questions & Answers</p><h1>बाइबिल सवाल-जवाब हिंदी में</h1>
 <p>बाइबिल, विश्वास, प्रार्थना, अध्ययन और मसीही जीवन से जुड़े सामान्य प्रश्नों के संदर्भ-आधारित उत्तर। हर उत्तर के साथ आगे पढ़ने का मार्ग दिया गया है।</p>
 <div class="meta">{len(BIBLE_QA)} प्रश्न · मौलिक हिंदी उत्तर · स्थानीय बाइबिल संदर्भ</div></header>
 <section class="panel"><label for="questionSearch">अपना प्रश्न खोजें</label><input id="questionSearch" type="search" placeholder="उदाहरण: प्रार्थना, विश्वास, अनुग्रह">
 <p id="questionCount" class="status" aria-live="polite"></p>{''.join(sections)}</section>
-<section class="note">कुछ विषयों की व्याख्या विभिन्न मसीही परंपराओं में अलग हो सकती है। इन उत्तरों को अध्ययन की शुरुआत मानें; संबंधित बाइबिल अनुच्छेद और अपने विश्वसनीय अध्ययन स्रोतों को भी देखें।</section>\\'''
+<section class="note">कुछ विषयों की व्याख्या विभिन्न मसीही परंपराओं में अलग हो सकती है। इन उत्तरों को अध्ययन की शुरुआत मानें; संबंधित बाइबिल अनुच्छेद और अपने विश्वसनीय अध्ययन स्रोतों को भी देखें।</section>'''
     script=r'''(()=>{const s=document.getElementById("questionSearch"),items=[...document.querySelectorAll(".faq")],c=document.getElementById("questionCount");function filter(){const q=s.value.trim().toLocaleLowerCase("hi");let n=0;items.forEach(x=>{const ok=x.textContent.toLocaleLowerCase("hi").includes(q);x.hidden=!ok;if(ok)n++;});c.textContent=n+" प्रश्न दिखाई दे रहे हैं।";}s.addEventListener("input",filter);filter();})();'''
     schema={"@context":"https://schema.org","@type":"FAQPage","name":"बाइबिल सवाल-जवाब हिंदी में","inLanguage":"hi","url":BASE+path,"mainEntity":entities,"isAccessibleForFree":True}
     write("study/questions/index.html",page("बाइबिल सवाल-जवाब — हिंदी में 18 प्रश्न","बाइबिल, विश्वास, प्रार्थना और मसीही जीवन के 18 प्रश्नों के मौलिक हिंदी उत्तर।",path,body,script,schema))
+
+render_bible_questions()
 
 # Make the expanded directory visible from the Study Center without replacing the earlier content.
 hub=ROOT/"study"/"index.html"
