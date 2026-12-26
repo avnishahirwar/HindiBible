@@ -33,7 +33,7 @@
 - Build: `hindi-bible-site.zip` extract करके `dist/` में प्रकाशित करना
 - Build के दौरान HTML canonical URLs, Open Graph URLs और sitemap को live domain पर सेट किया जाता है।
 - किसी भी नए GitHub commit पर Cloudflare Pages production deployment अपने आप चलता है।
-- Build में `add-reading-plans.py`, `add-sajeeva-features.lzma.b64` और `apply-footer.py` क्रम से चलाए जाते हैं।
+- Build में `add-reading-plans.py`, `add-sajeeva-part1.b64`, `add-sajeeva-part2.b64` और `add-sajeeva-part3.b64` और `apply-footer.py` क्रम से चलाए जाते हैं।
 
 ## पाठ स्रोत और श्रेय
 
