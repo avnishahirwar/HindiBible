@@ -687,6 +687,78 @@ def write_speed_headers():
 })();""", encoding="utf-8")
     print("Performance headers and dynamic internal-link guard generated.")
 
+
+def normalize_sitemap():
+    """Rebuild a minimal, standards-compliant XML sitemap from validated absolute URLs."""
+    sitemap_path = ROOT / "sitemap.xml"
+    if not sitemap_path.exists():
+        raise SystemExit("sitemap.xml missing before normalization.")
+    try:
+        source_root = ET.parse(sitemap_path).getroot()
+    except ET.ParseError as exc:
+        raise SystemExit("Cannot normalize invalid source sitemap XML: " + str(exc))
+
+    namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    def local_name(tag):
+        return tag.rsplit("}", 1)[-1]
+
+    source_namespace = source_root.tag.split("}", 1)[0][1:] if source_root.tag.startswith("{") else "(none)"
+    if local_name(source_root.tag) != "urlset":
+        raise SystemExit("Source sitemap must be a urlset, not a sitemap index or another format.")
+
+    url_nodes = [node for node in source_root if local_name(node.tag) == "url"]
+    if len(url_nodes) != len(list(source_root)):
+        raise SystemExit("Source sitemap contains unexpected top-level elements.")
+
+    urls = []
+    optional_tag_counts = {}
+    for node in url_nodes:
+        loc_nodes = [child for child in node if local_name(child.tag) == "loc"]
+        if len(loc_nodes) != 1 or not (loc_nodes[0].text or "").strip():
+            raise SystemExit("Each source sitemap URL must have exactly one non-empty loc.")
+        urls.append(loc_nodes[0].text.strip())
+        for child in node:
+            tag = local_name(child.tag)
+            if tag != "loc":
+                optional_tag_counts[tag] = optional_tag_counts.get(tag, 0) + 1
+
+    if not urls:
+        raise SystemExit("Source sitemap contains no URLs.")
+    if len(urls) != len(set(urls)):
+        raise SystemExit("Source sitemap contains duplicate URLs.")
+
+    print("Source sitemap namespace: " + source_namespace)
+    print("Source sitemap optional tags: " + (str(optional_tag_counts) if optional_tag_counts else "none"))
+
+    ET.register_namespace("", namespace)
+    clean_root = ET.Element("{" + namespace + "}urlset")
+    for url in urls:
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or parsed.netloc != "hindi-bible.pages.dev" or parsed.query or parsed.fragment:
+            raise SystemExit("Refusing to publish non-canonical sitemap URL: " + url)
+        url_node = ET.SubElement(clean_root, "{" + namespace + "}url")
+        loc_node = ET.SubElement(url_node, "{" + namespace + "}loc")
+        loc_node.text = url
+
+    ET.ElementTree(clean_root).write(
+        str(sitemap_path),
+        encoding="UTF-8",
+        xml_declaration=True,
+        short_empty_elements=True
+    )
+
+    # Re-open the exact bytes written, rather than trusting the in-memory tree.
+    normalized_root = ET.parse(sitemap_path).getroot()
+    expected_root = "{" + namespace + "}urlset"
+    if normalized_root.tag != expected_root or len(list(normalized_root)) != len(urls):
+        raise SystemExit("Normalized sitemap verification failed.")
+    for node in normalized_root:
+        loc_nodes = [child for child in node if child.tag == "{" + namespace + "}loc"]
+        if len(loc_nodes) != 1 or not (loc_nodes[0].text or "").strip():
+            raise SystemExit("Normalized sitemap contains an invalid URL entry.")
+
+    print("Normalized sitemap: " + str(len(urls)) + " absolute canonical URLs; official namespace; UTF-8 XML declaration; loc-only entries.")
+
 def validate():
     html_files = list(ROOT.rglob("*.html"))
     expected_urls = {BASE + "/" + folder + "/" for folder in LEGAL_PAGES}
@@ -761,6 +833,7 @@ def main():
     remove_homepage_brand_promotion()
     add_homepage_policy_block()
     add_sitemap_entries()
+    normalize_sitemap()
     write_speed_headers()
     remove_external_promotions()
     validate()
