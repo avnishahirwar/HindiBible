@@ -109,6 +109,70 @@ if home.exists():
         '<p>हिंदी बाइबिल ऑनलाइन पढ़ें — पुराने और नए नियम की सभी 66 पुस्तकें, 1,189 अध्याय और 31,102 पद। मोबाइल पर खोजें, सुनें और ऑफलाइन पढ़ने के साधन पाएँ।</p>'
     )
     home.write_text(home_text, encoding="utf-8")
+# Improve chapter and topic page titles after all content generators have run.
+for chapter_path in (root / "bible").glob("[0-9][0-9]/*.html"):
+    if not re.fullmatch(r"\d+\.html", chapter_path.name):
+        continue
+    chapter_text = chapter_path.read_text(encoding="utf-8")
+    title_match = re.search(r"<title>(.*?)</title>", chapter_text, re.I | re.S)
+    if title_match and title_match.group(1).endswith(" — हिंदी बाइबिल"):
+        base_title = title_match.group(1)[:-len(" — हिंदी बाइबिल")]
+        new_title = base_title + " अध्याय — हिंदी बाइबिल ऑनलाइन"
+        chapter_text = chapter_text[:title_match.start(1)] + new_title + chapter_text[title_match.end(1):]
+        chapter_path.write_text(chapter_text, encoding="utf-8")
+
+topics_page = root / "topics" / "index.html"
+if topics_page.exists():
+    topics_text = topics_page.read_text(encoding="utf-8")
+    topics_text = topics_text.replace(
+        "<title>विषयवार बाइबिल पद — हिंदी</title>",
+        "<title>हिंदी बाइबिल के विषयवार पद — पढ़ें और खोजें</title>"
+    )
+    topics_text = topics_text.replace(
+        "प्रार्थना, प्रेम, विश्वास, शांति, आशा और जीवन के अन्य विषयों पर हिंदी बाइबिल के चुने हुए पद।",
+        "हिंदी बाइबिल के विषयवार पद पढ़ें: प्रेम, विश्वास, प्रार्थना, शांति, आशा और क्षमा पर चुने हुए पद और संदर्भ।"
+    )
+    topics_page.write_text(topics_text, encoding="utf-8")
+
+audio_page = root / "audio" / "index.html"
+if audio_page.exists():
+    audio_text = audio_page.read_text(encoding="utf-8")
+    audio_text = audio_text.replace(
+        "अपने डिवाइस की हिंदी आवाज़ से हिंदी बाइबिल के अध्याय सुनें।",
+        "हिंदी ऑडियो बाइबिल सुनें: अध्याय चुनें और अपने ब्राउज़र की टेक्स्ट-टू-स्पीच आवाज़ से हिंदी बाइबिल सुनें।"
+    )
+    if 'id="audio-guide"' not in audio_text and "</main>" in audio_text:
+        audio_guide = """<section id="audio-guide" class="section"><h2>हिंदी बाइबिल कैसे सुनें?</h2><p>पहले पुस्तक और अध्याय चुनें, फिर सुनना शुरू करें। उपलब्ध नियंत्रणों से पढ़ना रोकें, दोबारा शुरू करें और अपनी सुविधा के अनुसार आवाज़ की गति बदलें। आप स्क्रीन पर पदों को पढ़ते हुए उसी अध्याय को सुन सकते हैं।</p><h2>आवाज़ कैसे काम करती है?</h2><p>यह पेज आपके ब्राउज़र और डिवाइस की टेक्स्ट-टू-स्पीच सुविधा का उपयोग करता है; यह पहले से रिकॉर्ड की गई ऑडियो फ़ाइल नहीं है। हिंदी आवाज़ों की उपलब्धता आपके ऑपरेटिंग सिस्टम, ब्राउज़र और इंस्टॉल की गई भाषा सुविधाओं पर निर्भर करती है। कुछ डिवाइस आवाज़ डाउनलोड करने की माँग कर सकते हैं।</p><h2>आवाज़ न सुनाई दे तो क्या करें?</h2><p>डिवाइस का वॉल्यूम जाँचें, ब्राउज़र को नवीनतम संस्करण में खोलें और सिस्टम की Speech या Text-to-Speech सेटिंग में हिंदी आवाज़ उपलब्ध होने की पुष्टि करें। यदि कोई हिंदी आवाज़ उपलब्ध नहीं है, तो आप सामान्य बाइबिल रीडर में अध्याय पढ़ सकते हैं।</p><h2>क्या ऑडियो सुनना मुफ़्त है?</h2><p>वेबसाइट का रीडर और ब्राउज़र-आधारित सुनने का नियंत्रण निःशुल्क है। आवाज़ आपके डिवाइस या ब्राउज़र से आती है; इसकी गुणवत्ता और उपलब्धता डिवाइस के अनुसार अलग हो सकती है।</p></section>"""
+        audio_text = audio_text.replace("</main>", audio_guide + "</main>", 1)
+    audio_page.write_text(audio_text, encoding="utf-8")
+
+llms = root / "llms.txt"
+llms.write_text("""# पवित्र बाइबिल — हिंदी
+
+> निःशुल्क हिंदी बाइबिल रीडर: पुराने और नए नियम की 66 पुस्तकें, 1,189 अध्याय और 31,102 पद।
+
+## मुख्य पृष्ठ
+- https://hindi-bible.pages.dev/ — हिंदी बाइबिल ऑनलाइन पढ़ें
+- https://hindi-bible.pages.dev/books/ — सभी बाइबिल पुस्तकें
+- https://hindi-bible.pages.dev/reader/ — बाइबिल रीडर
+- https://hindi-bible.pages.dev/search/ — पूरी बाइबिल में खोज
+- https://hindi-bible.pages.dev/topics/ — विषयवार बाइबिल पद
+- https://hindi-bible.pages.dev/audio/ — ब्राउज़र टेक्स्ट-टू-स्पीच से सुनें
+- https://hindi-bible.pages.dev/study/ — बाइबिल अध्ययन संसाधन
+- https://hindi-bible.pages.dev/apps/ — ऐप और ऑफलाइन डाउनलोड
+- https://hindi-bible.pages.dev/sitemap.xml — XML sitemap
+
+## वेबसाइट की विशेषताएँ
+- 66 पुस्तकें: 39 पुराने नियम में और 27 नए नियम में।
+- 1,189 अध्याय और 31,102 पद।
+- खोज, बुकमार्क, पढ़ने की योजना, विषयवार पद और ब्राउज़र-आधारित टेक्स्ट-टू-स्पीच।
+- मोबाइल-अनुकूल रीडर और उपलब्ध ऑफलाइन उपयोग विकल्प।
+
+## स्रोत और उपयोग
+- वेबसाइट पर प्रकाशित हिंदी बाइबिल पाठ का स्रोत-श्रेय और लाइसेंस विवरण वेबसाइट के संबंधित पृष्ठों पर देखें।
+- किसी भी पद का उद्धरण करते समय पुस्तक, अध्याय और पद का संदर्भ दें।
+- यह साइट धार्मिक अध्ययन और व्यक्तिगत पठन के लिए है; किसी अनुवाद के अधिकार और उपयोग-शर्तें उसके स्रोत के अनुसार लागू होती हैं।
+""", encoding="utf-8")
 asset = root / "assets" / "hindi-bible-social.svg"
 if not asset.exists() or asset.stat().st_size < 300:
     raise SystemExit("Site-owned Open Graph image missing or too small.")
