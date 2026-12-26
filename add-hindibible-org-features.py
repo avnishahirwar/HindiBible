@@ -143,7 +143,7 @@ function romanize(input){
   if(c==="।"||c==="॥"){out+=".";continue;}
   out+=c;
  }
- return out.replace(/a([,.;:!?])/g,"$1").replace(/([ \t])a(?=[ \t]|$)/g,"$1").replace(/aa+/g,m=>m);
+ return out.replace(/a(?=\s|$)/g,"").replace(/aa+/g,m=>m);
 }
 function addBookOptions(){
  BOOKS.forEach(b=>{const o=document.createElement("option");o.value=b.code;o.textContent=b.hi+" ("+b.en+")";$("book").append(o);});
