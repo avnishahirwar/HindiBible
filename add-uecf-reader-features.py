@@ -295,7 +295,7 @@ function ensureSettings(){
  dialog.querySelectorAll("[data-pref-width]").forEach(function(b){b.addEventListener("click",function(){state.width=b.dataset.prefWidth;applyPrefs();});});
  dialog.querySelectorAll("[data-pref-spacing]").forEach(function(b){b.addEventListener("click",function(){state.spacing=b.dataset.prefSpacing;applyPrefs();});});
  dialog.querySelectorAll("[data-pref-density]").forEach(function(b){b.addEventListener("click",function(){state.density=b.dataset.prefDensity;applyPrefs();});});
- dialog.querySelectorAll("[data-pref-font]").forEach(function(b){b.addEventListener("click",function(){var action=b.dataset.prefFont;state.fontSize=action==="reset"?1.08:clamp((Number(state.fontSize)||1.08)+(action==="up"?.08:-.08),.9,1.5);applyPrefs();});});
+ dialog.querySelectorAll("[data-pref-font]").forEach(function(b){b.addEventListener("click",function(){var action=b.dataset.prefFont;state.fontSize=action==="reset"?1.08:clamp((Number(state.fontSize)||1.08)+(action==="up" ? 0.08 : -0.08),.9,1.5);applyPrefs();});});
 }
 function addChapterNavigation(){
  var nav=document.querySelector(".chapter-nav");
@@ -380,7 +380,7 @@ function addVerseActionSheet(){
   var number=row.querySelector(".verse-number")?.textContent.trim()||row.id.replace("v","");
   var text=row.querySelector(".verse-text")?.textContent.trim()||"";
   var title=document.querySelector(".reader-title h1")?.textContent||document.querySelector("h1")?.textContent||"बाइबिल";
-  selected={reference:title+":"+number,text:text};
+  selected={reference:title+":"+number,text:text,verseId:row.id||("v"+number)};
   dialog.querySelector("#verseActionReference").textContent=selected.reference;
   dialog.querySelector("#verseActionText").textContent=text;
   dialog.querySelector("#verseActionStatus").textContent="";
@@ -392,7 +392,7 @@ function addVerseActionSheet(){
   catch(e){dialog.querySelector("#verseActionStatus").textContent="कॉपी उपलब्ध नहीं; पद को चुनकर कॉपी करें।";}
  });});
  dialog.querySelector("[data-share-action]").addEventListener("click",async function(){
-  if(!selected)return;var data={title:selected.reference,text:selected.reference+" — "+selected.text,url:location.origin+location.pathname+"#"+(list.querySelector(".verse:focus")?.id||"")};
+  if(!selected)return;var data={title:selected.reference,text:selected.reference+" — "+selected.text,url:location.origin+location.pathname+"#"+selected.verseId};
   if(navigator.share){try{await navigator.share(data);dialog.querySelector("#verseActionStatus").textContent="साझा करने का पैनल खुला।";}catch(e){if(e.name!=="AbortError")dialog.querySelector("#verseActionStatus").textContent="साझा करना उपलब्ध नहीं है।";}}
   else{try{await navigator.clipboard.writeText(data.text+"\n"+location.href);dialog.querySelector("#verseActionStatus").textContent="साझा करने के लिए पाठ कॉपी हो गया।";}catch(e){dialog.querySelector("#verseActionStatus").textContent="इस ब्राउज़र में share उपलब्ध नहीं है।";}}
  });
@@ -544,8 +544,6 @@ def add_book_favorites(html):
     add_script = '''input.addEventListener("input",update);
  document.getElementById("print").addEventListener("click",()=>window.print());'''
     new_script = '''input.addEventListener("input",update);
- function syncFavorites(){const fav=getFavorites();document.querySelectorAll("[data-book-fav]").forEach(b=>{const yes=fav.has(b.dataset.bookFav);b.textContent=yes?"★":"☆";b.setAttribute("aria-pressed",String(yes));});}
- document.addEventListener("click",e=>{const b=e.target.closest("[data-book-fav]");if(!b)return;e.preventDefault();const fav=getFavorites();if(fav.has(b.dataset.bookFav))fav.delete(b.dataset.bookFav);else fav.add(b.dataset.bookFav);try{localStorage.setItem(favouriteKey,JSON.stringify([...fav]));}catch(_e){}syncFavorites();update();});
  syncFavorites();
  document.getElementById("print").addEventListener("click",()=>window.print());'''
     if add_script not in html:
@@ -646,7 +644,8 @@ def add_chapter_page(path, html):
             '</select>'
         )
         html = html[:form.start(3)] + select + html[form.start(3):]
-    html = add_meta_script(html)
+    # Existing chapter HTML already exposes window.BIBLE_BOOKS; avoid duplicating
+    # a full 66-book JSON blob on each of the 1,189 chapter pages.
     return html
 
 def main():
@@ -672,7 +671,10 @@ def main():
     quick_page.write_text(quick_text, encoding="utf-8")
 
     # Add persistent controls to all chapter pages; never edit Bible verse text.
-    pages = sorted((ROOT / "bible").glob("[0-9][0-9]/*.html"))
+    pages = sorted(
+        page for page in (ROOT / "bible").glob("[0-9][0-9]/*.html")
+        if re.fullmatch(r"\d{2}/\d+\.html", page.relative_to(ROOT).as_posix())
+    )
     patched = 0
     for page in pages:
         html = page.read_text(encoding="utf-8")
