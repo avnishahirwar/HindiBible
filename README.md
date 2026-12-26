@@ -174,3 +174,11 @@ The public [UECF Hindi Bible reader](https://www.uecf.net/hindibible/) provides 
 Preferences and favorite-book selections stay in browser localStorage; no account or server profile was added. The new reader layer does not copy UECF's markup, CSS, scripts, fonts, logos, Bible text or media. The Bible version/language selector remains a directory of independent external resources rather than an in-place parallel-translation engine: the project currently publishes one local Hindi Bible text corpus, and additional text versions require verified redistribution rights.
 
 These UI improvements are intended to improve reading usability and return visits. They do not guarantee Google ranking, indexing or traffic. Search Console submission and measured search performance remain separate verification steps.
+
+### Final UECF parity additions — 26 Dec 2026
+- The existing Books directory displays Hindi and English names for all 66 books; search aliases include Romanized forms and numeric codes.
+- Advanced Bible search adds book-group categories (Gospels, Pauline letters, Prophets, Pentateuch, Poetry/Wisdom, Historical books, General Epistles) plus a dynamic chapter filter, alongside existing testament and book filters.
+- The existing chapter search selector limits a query to the whole Bible, the current book, or the current chapter.
+- The external language directory now also links to Telugu Bible BSI and WBTC pages at the original UECF provider; no Telugu or other alternate-version Bible text is copied or hosted.
+- Existing browser-local preferences include Light, Sepia, Dark and Black themes, reading width, line spacing, density and font sizing. Chapter navigation includes first/last, previous/next, a chapter picker, keyboard navigation and a per-verse copy/share action sheet.
+- The build validates the UECF reader CSS/JS assets, per-chapter settings/search controls, favorites in the Books directory and all 1,189 original chapter targets.
