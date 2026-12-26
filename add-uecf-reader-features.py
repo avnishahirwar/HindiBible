@@ -391,8 +391,9 @@ function addVerseActionSheet(){
   if(window.getSelection&&String(window.getSelection()).trim())return;
   var number=row.querySelector(".verse-number")?.textContent.trim()||row.id.replace("v","");
   var text=row.querySelector(".verse-text")?.textContent.trim()||"";
-  var title=document.querySelector(".reader-title h1")?.textContent||document.querySelector("h1")?.textContent||"बाइबिल";
-  selected={reference:title+":"+number,text:text,verseId:row.id||("v"+number)};
+  var bookName=document.querySelector(".book-name")?.textContent?.trim()||getBook(document.body.dataset.readerBook)?.name||"बाइबिल";
+  var chapterNumber=Number(document.body.dataset.readerChapter)||Number((document.querySelector(".reader-title h1")?.textContent||"").match(/\\d+/)?.[0])||1;
+  selected={reference:bookName+" "+chapterNumber+":"+number,text:text,verseId:row.id||("v"+number)};
   dialog.querySelector("#verseActionReference").textContent=selected.reference;
   dialog.querySelector("#verseActionText").textContent=text;
   dialog.querySelector("#verseActionStatus").textContent="";
