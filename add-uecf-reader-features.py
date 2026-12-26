@@ -344,16 +344,20 @@ function openChapterPicker(){
 }
 function addSearchScopes(){
  var form=document.querySelector("form[data-search-form]");
- if(!form||form.querySelector("[data-reader-search-scope]"))return;
+ if(!form||form.dataset.readerScopedSearchReady==="true")return;
  var match=location.pathname.match(/\/bible\/(\d{2})\/(\d+)\.html$/);
  var code=document.body.dataset.readerBook||(match&&match[1]);
  var chapter=Number(document.body.dataset.readerChapter||(match&&match[2]));
  if(!code||!chapter)return;
  var input=form.querySelector('input[name="q"]');if(!input)return;
- var select=document.createElement("select");select.className="uecf-search-scope";select.dataset.readerSearchScope="";
- select.setAttribute("aria-label","खोज का क्षेत्र");
- [["all","पूरी बाइबिल"],["book","इस पुस्तक में"],["chapter","इस अध्याय में"]].forEach(function(item){var o=document.createElement("option");o.value=item[0];o.textContent=item[1];select.append(o);});
- form.append(select);
+ var select=form.querySelector("[data-reader-search-scope]");
+ if(!select){
+  select=document.createElement("select");select.className="uecf-search-scope";select.dataset.readerSearchScope="";
+  select.setAttribute("aria-label","खोज का क्षेत्र");
+  [["all","पूरी बाइबिल"],["book","इस पुस्तक में"],["chapter","इस अध्याय में"]].forEach(function(item){var o=document.createElement("option");o.value=item[0];o.textContent=item[1];select.append(o);});
+  form.append(select);
+ }
+ form.dataset.readerScopedSearchReady="true";
  var results=document.createElement("div");results.className="uecf-search-results";results.setAttribute("aria-live","polite");
  var status=document.createElement("p");status.className="uecf-settings-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  form.insertAdjacentElement("afterend",status);form.insertAdjacentElement("afterend",results);
