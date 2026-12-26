@@ -281,7 +281,7 @@ passage_js = passage_js.replace("__BOOKS__", DATA)
 )
 
 # 3. Language/version directory. These are independent external destinations; no text is mirrored.
-languages_title = "हिंदी और अन्य भाषाओं की बाइबिल — आधिकारिक बाहरी संस्करण"
+languages_title = "हिंदी और अन्य भाषाओं की बाइबिल — बाहरी संसाधन निर्देशिका"
 languages_desc = "हिंदी, अंग्रेज़ी, मलयालम, तमिल, गुजराती और कन्नड़ बाइबिल के बाहरी पठन संसाधन और संस्करण लिंक। सभी बाहरी संस्करण अपने मूल प्रदाताओं पर खुलते हैं।"
 language_cards = [
 ("हिंदी बाइबिल — मौजूदा साइट","आपकी हिंदी बाइबिल: 66 पुस्तकें, 1,189 अध्याय।","https://hindi-bible.pages.dev/books/"),
