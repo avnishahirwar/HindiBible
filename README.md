@@ -166,3 +166,11 @@ The local reader provides persistent themes, reading width and density controls,
 - Added an approved outbound-link allowlist for the two verified app catalogue destinations on `/apps/` only.
 - Removed the self-matching chapter redirect rule that caused `.html` chapter URLs to loop.
 - Normalized Bible chapter canonical URLs and sitemap entries to the final clean URLs after the AdSense-readiness content checks.
+
+
+## Private prayer journal
+
+- `/prayer/` provides an optional private journal for prayer, gratitude, Bible reflection and answered prayers.
+- Entries remain in this browser's local storage. JSON backup and import are available; no account or server upload is used.
+- The build script refuses to replace an unrelated existing `/prayer/` page and adds one canonical sitemap URL plus a homepage discovery link.
+- Existing `/daily/`, `/plans/`, study stories, Bible chapters and reader tools remain unchanged.
