@@ -56,7 +56,7 @@
 
 ## Build-time quality checks
 
-Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,375 HTML files, और sitemap के 1,374 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
+Cloudflare Pages build `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है। Production publish से पहले यह homepage, robots.txt, sitemap.xml, 1,380 HTML files, और sitemap के 1,379 URLs की जाँच करता है। नई reading/study pages में neutral footer भी validate होता है।
 
 ## Website footer
 
@@ -73,8 +73,8 @@ The Cloudflare Pages build uses a neutral, site-owned footer across all HTML pag
 - `add-quick-reader.py` adds a reader launcher with dynamic book/chapter dropdowns, previous/next navigation and browser-local resume. It opens the site's existing chapter pages; it does not create or alter Bible text. The resume record stays on the same browser/device and is not cloud-synced.
 - `add-hindibible-org-features.py` adds an on-device Unicode-to-Roman Hindi transliteration tool, English/Hindi Bible reference parser with verse-range highlighting, a language/version directory and an embeddable passage finder. It patches navigation code only; existing Bible verses are not changed.
 - `add-hindibiblestudy-com-features.py` adds 16 original Hindi Bible Study Center pages, including seven long-form articles, a searchable article directory, FAQ, printable worksheets, local-only private prayer/reflection journals, a public-video link directory, an original visual gallery and shareable study resources. It does not copy the reference site's articles, photographs, videos, testimonies, paid membership system or account features.
-- `add-biblevani-features.py` adds 38 original BibleVani-inspired pages: six sermon outlines, six Bible story guides, eight Bible character profiles, an 18-question Bible Q&A, seven devotionals, four seasonal studies and one browser-local Sermon Outline Builder. All articles and study copy are written for this project, with references to the existing local Hindi Bible chapters.
-- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory, reader, transliteration, passage, language-directory, embed and 54 Study Center pages, then verifies archive integrity and required files.
+- `add-biblevani-inspired-features.py` adds 43 original BibleVani-inspired resource pages: six sermon outlines plus a browser-local Sermon Outline Builder; twelve Bible story guides; fifteen Bible character profiles; 50 curated verse references; fifteen original Scripture-inspired reflection prompts; a seven-day Daily Bread sequence; and separate audio-sermon, Hindi radio and YouTube resource directories.
+- `refresh-offline-zip.py` repacks the full static website so the ZIP download includes all generated study, media, playlist, verse-card, book-directory, reader, transliteration, passage, language-directory, embed and 59 Study Center pages, then verifies archive integrity and required files.
 - These are original study aids; the existing Bible verse corpus is not edited.
 - This website currently has one Hindi Bible text corpus. Parallel-language comparison and alternate Bible versions are not enabled without additional licensed text sources.
 - Third-party recorded audio, live radio and videos are linked to their official providers; they are not copied or re-hosted. Browser-native text-to-speech remains available on local chapter pages.
@@ -122,20 +122,20 @@ These original pages are a content and study-resource expansion. They do not gua
 
 ## BibleVani feature comparison and original study-resource release
 
-The public [Bible Vani](https://biblevani.com/) site presents Hindi Christian radio, sermon notes/outlines, Bible messages, Bible and inspirational stories, biographies of Bible characters, devotional reflections, Bible questions and answers, seasonal messages, and public audio/video resources.
+The public [Bible Vani](https://biblevani.com/) site presents Hindi Christian radio, sermon notes and outlines, Bible messages, Bible/inspirational stories, biographies of Bible characters, devotional reflections, Bible questions and answers, seasonal messages, and public audio/video resources.
 
 This project adds original, free-first equivalents while preserving existing functionality:
-- Six original Hindi sermon outlines with a main passage, introduction, teaching points, cross-references and practical application: [Sermon Outlines](https://hindi-bible.pages.dev/study/sermon-notes/).
-- A browser-local [Sermon Outline Builder](https://hindi-bible.pages.dev/study/sermon-builder/) with preview, copy, TXT export and print/PDF. Draft content is not uploaded to the website.
-- Six original Bible story study guides with local chapter links and discussion prompts: [Bible Stories](https://hindi-bible.pages.dev/study/bible-stories/).
-- Eight Bible character profiles: Moses, Ruth, David, Esther, Daniel, Mary Magdalene, Peter and Paul: [Bible People](https://hindi-bible.pages.dev/study/people/).
-- An 18-question searchable Hindi Bible Q&A with linked study references: [Bible Questions & Answers](https://hindi-bible.pages.dev/study/questions/).
-- Seven original devotional reflections with practical steps and prayers: [Hindi Devotions](https://hindi-bible.pages.dev/study/devotions/).
-- Four seasonal study guides for Christmas, Good Friday, Easter and Pentecost: [Seasonal Bible Messages](https://hindi-bible.pages.dev/study/seasons/).
-- Existing Hindi radio, audio and public video discovery was already available in the site's Media Center; those facilities were preserved rather than duplicated.
+- Six original Hindi sermon outlines with main passages, introductions, three teaching points, cross-references and practical application.
+- A browser-local Sermon Outline Builder with preview, copy, TXT export and print/PDF; draft content is not uploaded.
+- Twelve original Bible story study guides with local chapter references and discussion prompts.
+- Fifteen Bible character profiles based on the existing local chapter corpus.
+- Fifty curated verse references across topical collections, linked to local chapters without duplicating the Bible text.
+- Fifteen original Scripture-inspired reflection prompts, clearly distinguished from verbatim Bible quotations.
+- A seven-day Daily Bread devotional sequence; the existing daily verse/reflection/fact/quiz page is preserved.
+- Separate directories for public audio sermons/podcasts, Hindi radio and YouTube resources. Existing Hindi audio/radio/video discovery in the Media Center remains intact.
 
-No BibleVani sermon text, outline, story, image, audio, video, podcast recording, logo or site code was copied or re-hosted. External media resources, where linked, remain with their original providers and their terms. The current Bible text, earlier Hindi Bible Study Center, offline reader and all existing study tools remain additive and unchanged.
+No BibleVani sermon text, outline, story prose, images, audio, video, podcast recording, logo or site code was copied or re-hosted. External media links remain with their original providers and terms. Existing Bible text, the earlier Hindi Bible Study Center, local Prayer Journal/Reflection, offline reader and other study tools remain additive and unchanged.
 
-The BibleVani addition creates 38 new static pages. Build validation requires 1,375 HTML pages, 1,374 sitemap URLs and 54 total Study Center index pages (16 previously published plus 38 new pages). The existing 1,189 Bible chapter links remain independently validated.
+This release adds 43 static pages. The full site build validates 1,380 HTML pages, 1,379 sitemap URLs and 59 Study Center index pages (16 previously published plus 43 new pages). The existing 1,189 Bible chapter links continue to be validated. The offline ZIP validator requires the new resource pages and checks archive integrity.
 
-This content expansion, internal linking, metadata and sitemap improve crawl discovery and the usefulness of the site, but do not guarantee Google ranking, indexing or traffic. Search Console indexing and performance measurements still require authorized access to the correct `hindi-bible.pages.dev` property.
+This content and navigation expansion can improve crawl discovery and provide more useful study resources, but it does not guarantee Google ranking, indexing or traffic. Search Console indexing and performance measurements still require authorized access to the correct `hindi-bible.pages.dev` property.
