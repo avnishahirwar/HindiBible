@@ -350,11 +350,8 @@ for html_path in sorted(root.rglob("*.html")):
     source = html_path.read_text(encoding="utf-8")
     relative_page = html_path.relative_to(root).as_posix()
     page_directory = relative_page.rsplit("/", 1)[0] if "/" in relative_page else ""
-    base_url = BASE + "/" + (page_directory + "/" if page_directory else "")
+    base_url = "https://hindi-bible.pages.dev/" + (page_directory + "/" if page_directory else "")
     pattern = re.compile(r"""(href=["'])([^"']+)(["'])""", flags=re.I)
-    def replace_href(match):
-        nonlocal_count[0] += 0
-        return normalize_internal_href(match, base_url)
     nonlocal_count = [0]
     def counted_replace(match):
         result = normalize_internal_href(match, base_url)
