@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add original, browser-local reading controls inspired by UECF's Hindi Bible UI.
 Indian Hindi audio notes: request hi-IN, prefer an installed hi-IN voice, and expose available Hindi voices with a transparent fallback status.
+The build pipeline validates the hi-IN voice preference and syntax before publishing the reader assets.
 
 This generator only decorates existing reader/navigation pages. It does not
 change a single Bible verse or copy UECF HTML, CSS, scripts, names, or media.
