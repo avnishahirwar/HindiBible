@@ -6,6 +6,7 @@ from html import escape
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 BASE = "https://hindi-bible.pages.dev"
@@ -638,6 +639,12 @@ def write_speed_headers():
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
@@ -683,7 +690,40 @@ def write_speed_headers():
 def validate():
     html_files = list(ROOT.rglob("*.html"))
     expected_urls = {BASE + "/" + folder + "/" for folder in LEGAL_PAGES}
-    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    sitemap_path = ROOT / "sitemap.xml"
+    sitemap = sitemap_path.read_text(encoding="utf-8")
+    try:
+        xml_root = ET.parse(sitemap_path).getroot()
+    except ET.ParseError as exc:
+        raise SystemExit("sitemap.xml is not valid XML: " + str(exc))
+    local_name = lambda tag: tag.rsplit("}", 1)[-1]
+    if local_name(xml_root.tag) != "urlset":
+        raise SystemExit("sitemap.xml root must be a urlset.")
+    url_nodes = [node for node in xml_root if local_name(node.tag) == "url"]
+    sitemap_locs = []
+    for node in url_nodes:
+        loc_nodes = [child for child in node if local_name(child.tag) == "loc"]
+        if len(loc_nodes) != 1 or not (loc_nodes[0].text or "").strip():
+            raise SystemExit("Every sitemap url entry must contain exactly one non-empty loc.")
+        sitemap_locs.append(loc_nodes[0].text.strip())
+    if not sitemap_locs:
+        raise SystemExit("sitemap.xml contains no page URLs.")
+    if len(sitemap_locs) != len(set(sitemap_locs)):
+        raise SystemExit("sitemap.xml contains duplicate page URLs.")
+    for url in sitemap_locs:
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or parsed.netloc != "hindi-bible.pages.dev" or parsed.query or parsed.fragment:
+            raise SystemExit("Invalid or non-canonical URL in sitemap.xml: " + url)
+    robots_path = ROOT / "robots.txt"
+    if not robots_path.exists():
+        raise SystemExit("robots.txt missing.")
+    robots_lines = [line.strip() for line in robots_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if "User-agent: *" not in robots_lines:
+        raise SystemExit("robots.txt must contain a standalone User-agent: * directive.")
+    if "Allow: /" not in robots_lines:
+        raise SystemExit("robots.txt must explicitly allow public crawling.")
+    if "Sitemap: " + BASE + "/sitemap.xml" not in robots_lines:
+        raise SystemExit("robots.txt must list the production sitemap URL.")
     missing = [url for url in expected_urls if url not in sitemap]
     if missing:
         raise SystemExit("Legal pages missing from sitemap: " + ",".join(missing))
@@ -693,7 +733,7 @@ def validate():
             raise SystemExit("Required policy page missing: " + str(target))
     if len(html_files) < 1393:
         raise SystemExit("Expected at least 1,393 HTML pages after legal pages; found " + str(len(html_files)))
-    sitemap_count = sitemap.count("<url>")
+    sitemap_count = len(sitemap_locs)
     if sitemap_count < 1392:
         raise SystemExit("Expected at least 1,392 sitemap URLs; found " + str(sitemap_count))
     no_external = 0
