@@ -144,7 +144,7 @@ shared = r"""
  try{let p=JSON.parse(localStorage.getItem(store)||'{}');p[location.pathname]=new Date().toISOString();localStorage.setItem(store,JSON.stringify(p));localStorage.setItem('hb-last-read',location.pathname)}catch(e){}
  const isHome=location.pathname==='/'||location.pathname==='/index.html';
  if(isHome){const h=document.querySelector('h1');if(h&&!document.querySelector('.hb-daily-home')){const box=document.createElement('section');box.className='hb-daily-home';box.innerHTML='<strong>आज पढ़ें और मनन करें</strong><p>दैनिक बाइबल पद, मार्गदर्शित योजनाएँ, कहानियाँ और निजी प्रार्थना जर्नल।</p><a href="/daily/">आज का पद पढ़ें</a> · <a href="/plans/">पठन योजना चुनें</a>';h.insertAdjacentElement('afterend',box)}}
- const chapterMatch=location.pathname.match(/\/bible\/(\d+)\/(\d+)\.html$/);
+ const chapterMatch=location.pathname.match(/\/bible\/(\d+)\/(\d+)(?:\.html)?\/?$/);
  if(chapterMatch){const book=document.title.split(' — ')[0].replace(/\s+\d+$/,'');const chapter=chapterMatch[2];document.querySelectorAll('li').forEach((li,index)=>{
    const verse=li.querySelector('.verse-text');if(!verse||li.querySelector('.hb-verse-tools'))return;
    const n=li.querySelector('[data-verse-number]')?.textContent?.trim()||String(index+1);
