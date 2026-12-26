@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the site's neutral, first-party footer to every generated HTML page."""
+"""Ensure every generated HTML page has exactly one neutral first-party footer."""
 from pathlib import Path
 import sys
 
@@ -11,17 +11,22 @@ pages = sorted(root.rglob("*.html"))
 if len(pages) < 1256:
     raise SystemExit(f"Expected at least 1,256 HTML pages; found {len(pages)}")
 
-counts = [page.read_text(encoding="utf-8").count(old_footer) for page in pages]
-if all(count == 1 for count in counts):
-    for page in pages:
-        text = page.read_text(encoding="utf-8")
-        page.write_text(text.replace(old_footer, new_footer), encoding="utf-8")
-elif not all(count == 0 for count in counts):
-    raise SystemExit("Footer consistency check failed; no mixed or duplicate footer changes accepted.")
-
 for page in pages:
     text = page.read_text(encoding="utf-8")
-    if new_footer not in text or "Wordproject" in text:
+    old_count = text.count(old_footer)
+    new_count = text.count(new_footer)
+    if old_count == 1 and new_count == 0:
+        text = text.replace(old_footer, new_footer, 1)
+    elif old_count == 0 and new_count == 1:
+        pass
+    elif old_count == 0 and new_count == 0:
+        if "</body>" not in text:
+            raise SystemExit(f"Cannot add footer: body end missing in {page}")
+        text = text.replace("</body>", new_footer + "</body>", 1)
+    else:
+        raise SystemExit(f"Footer consistency check failed: {page}")
+    if text.count(new_footer) != 1 or "Wordproject" in text:
         raise SystemExit(f"Footer validation failed: {page}")
+    page.write_text(text, encoding="utf-8")
 
 print(f"Footer verified on all {len(pages)} HTML pages; Bible text was not modified.")
