@@ -544,7 +544,6 @@ def add_book_favorites(html):
     add_script = '''input.addEventListener("input",update);
  document.getElementById("print").addEventListener("click",()=>window.print());'''
     new_script = '''input.addEventListener("input",update);
- syncFavorites();
  document.getElementById("print").addEventListener("click",()=>window.print());'''
     if add_script not in html:
         raise SystemExit("Book directory script extension point missing.")
@@ -620,19 +619,6 @@ def add_chapter_page(path, html):
         )
         if n != 1:
             raise SystemExit("Chapter toolbar print control not found in " + rel)
-    # Add a first/last and modal chapter-picker row to the existing chapter navigation.
-    if 'data-chapter-picker' not in html:
-        nav = re.search(r'(<nav class="chapter-nav"[^>]*>)', html)
-        if not nav:
-            raise SystemExit("Chapter navigation missing in " + rel)
-        jump = (
-            '<div class="uecf-reader-jump">'
-            '<a data-reader-first href="/bible/' + code + '/1.html">« पहला अध्याय</a>'
-            '<button type="button" data-chapter-picker>अध्याय चुनें ▦</button>'
-            '<a data-reader-last href="/bible/' + code + '/' + str(book["chapters"]) + '.html">अंतिम अध्याय »</a>'
-            '</div>'
-        )
-        html = html[:nav.end()] + jump + html[nav.end():]
     # Give chapter searches the UECF-like all/book/chapter scope selector.
     form = re.search(r'(<form[^>]*data-search-form[^>]*>)([\s\S]*?)(</form>)', html)
     if form and "data-reader-search-scope" not in form.group(2):
