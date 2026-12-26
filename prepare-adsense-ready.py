@@ -581,7 +581,7 @@ def remove_homepage_brand_promotion():
     document = target.read_text(encoding="utf-8")
     # Replace the old externally-branded video section with a wholly local study hub.
     document, count = re.subn(
-        r'<section class="study-resource-link">[\\s\\S]*?</section>',
+        r'<section class="study-resource-link">[\s\S]*?</section>',
         '<section class="study-resource-link"><h2>अध्ययन और पठन संसाधन</h2><p><a href="/study/">स्थानीय हिंदी बाइबिल अध्ययन केंद्र खोलें →</a></p></section>',
         document,
         count=1
