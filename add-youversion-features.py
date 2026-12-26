@@ -176,14 +176,17 @@ for page in ROOT.rglob("*.html"):
 sitemap=ROOT/"sitemap.xml"
 if sitemap.exists():
     tree=ET.parse(sitemap); root=tree.getroot()
-    ns={"sm":"http://www.sitemaps.org/schemas/sitemap/0.9"}
-    existing={el.text for el in root.findall("sm:url/sm:loc",ns)}
+    namespace=root.tag[1:].split("}")[0] if root.tag.startswith("{") else ""
+    def qname(local):
+        return f"{{{namespace}}}{local}" if namespace else local
+    url_nodes=[el for el in root.iter() if el.tag.split("}")[-1]=="url"]
+    existing={child.text for el in url_nodes for child in el if child.tag.split("}")[-1]=="loc"}
     for rel in ("daily","plans","stories","prayer"):
         url=f"{BASE}/{rel}/"
         if url not in existing:
-            item=ET.SubElement(root,"{http://www.sitemaps.org/schemas/sitemap/0.9}url")
-            ET.SubElement(item,"{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text=url
-            ET.SubElement(item,"{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod").text=TODAY
+            item=ET.SubElement(root,qname("url"))
+            ET.SubElement(item,qname("loc")).text=url
+            ET.SubElement(item,qname("lastmod")).text=TODAY
     tree.write(sitemap,encoding="utf-8",xml_declaration=True)
 
 # Rebuild the offline archive so downloaded copies include these improvements.
@@ -199,7 +202,7 @@ if archive.parent.exists():
 required=[ROOT/"daily/index.html",ROOT/"plans/index.html",ROOT/"stories/index.html",ROOT/"prayer/index.html"]
 if not all(p.exists() for p in required): raise SystemExit("New feature page validation failed")
 if sitemap.exists():
-    count=len(ET.parse(sitemap).getroot().findall("sm:url",ns))
+    count=sum(1 for el in ET.parse(sitemap).getroot().iter() if el.tag.split("}")[-1]=="url")
     if count < 1283: raise SystemExit(f"Sitemap validation failed: only {count} URLs")
 pages=list(ROOT.rglob("*.html"))
 for p in required:
