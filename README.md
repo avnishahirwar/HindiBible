@@ -35,4 +35,8 @@
 - स्रोत: https://www.wordproject.org/
 - हिंदी उपयोग शर्तें: https://wordproject.org/bibles/resources/languages/hindi/1-disclaimer.htm
 
-पाठ के पुनर्वितरण और किसी व्यावसायिक/विज्ञापन उपयोग से पहले स्रोत की वर्तमान शर्तें जाँचें।
+पाठ के पुनर्वितरण और किसी व्यावसायिक/विज्ञापन उपयोग से पहले स्रोत की वर्तमान शर्तें जाँचें। ऑडियो का उपयोग नहीं किया गया है; Wordproject की शर्तों के अनुसार उसके ऑडियो के लिए अलग गैर-लाभकारी प्रतिबंध हैं।
+
+## Build-time quality checks
+
+Cloudflare Pages build अब `robots.txt` के wildcard को मानक `User-agent: *` निर्देश में सामान्य करता है और production publish से पहले जाँचता है कि homepage, robots.txt, sitemap.xml तथा sitemap के सभी 1,256 URLs मौजूद हैं।
