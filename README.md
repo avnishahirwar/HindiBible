@@ -182,3 +182,23 @@ These UI improvements are intended to improve reading usability and return visit
 - The external language directory now also links to Telugu Bible BSI and WBTC pages at the original UECF provider; no Telugu or other alternate-version Bible text is copied or hosted.
 - Existing browser-local preferences include Light, Sepia, Dark and Black themes, reading width, line spacing, density and font sizing. Chapter navigation includes first/last, previous/next, a chapter picker, keyboard navigation and a per-verse copy/share action sheet.
 - The build validates the UECF reader CSS/JS assets, per-chapter settings/search controls, favorites in the Books directory and all 1,189 original chapter targets.
+
+
+### UECF reader controls — production verification, 26 Dec 2026
+
+The UECF-inspired reader generator is part of the Cloudflare Pages build. The published reader keeps the original local 66-book / 1,189-chapter Hindi Bible text unchanged and adds:
+- Persistent Light, Sepia, Dark and Black reader themes.
+- Narrow/normal/wide reading width; compact/comfortable/relaxed line spacing; compact/comfortable verse density; existing font-size controls.
+- First/previous/next/last chapter navigation and a chapter-number picker.
+- Verse action sheet with copy verse, copy full reference and native device share; references include book, chapter and verse (for example, “यूहन्ना 3:16”).
+- Whole-Bible, current-book and current-chapter search scopes using the local search index.
+- English and Romanized book-name search, testament filters, and browser-local Favorites in the Books directory and Quick Reader.
+- Slash-to-focus-search and left/right chapter keyboard shortcuts outside input controls.
+
+Browser preference and favorite selections use localStorage on the user's device; no account or server profile is added. Third-party UECF content, scripts, styles, fonts, Bible translations and media are not copied. Other languages and Bible versions remain external source links until redistribution rights are verified.
+
+Final production deployment: `ff6f74f4-f666-4452-a0f3-b822161032d7` at [https://ff6f74f4.hindi-bible.pages.dev](https://ff6f74f4.hindi-bible.pages.dev); stable production site [https://hindi-bible.pages.dev](https://hindi-bible.pages.dev). GitHub commit: `c0fa886211758455fe82d0e2a4389c5a61690f52`. Cloudflare build/deploy stages succeeded. The build validates 1,384 HTML pages, 1,383 sitemap URLs, 63 Study Center index pages, all 1,189 chapter targets, reader assets and favorite/chapter-picker/verse-reference hooks. Footer verified on all 1,384 HTML pages. Offline ZIP integrity passed with 1,404 files (9,907,002 bytes).
+
+Live browser QA confirmed settings persist after moving to the next chapter; Genesis favorites filter returns only the saved favorite; Quick Reader recognizes “John” as “यूहन्ना”; chapter picker identifies the current chapter; the verse action sheet displays “यूहन्ना 3:16”; and scoped search for “प्रेम” in John 3 returns John 3:16 and 3:35.
+
+This usability work does not guarantee Google indexing, rankings or traffic. Search Console submission and measured performance remain separate checks.
