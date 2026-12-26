@@ -226,6 +226,7 @@ html[data-reader-theme="black"] .uecf-pref-grid button[aria-pressed="true"] {bac
 .uecf-verse-action-dialog button {width:100%;margin-top:8px;min-height:43px;border-radius:9px;border:1px solid var(--pref-line);background:var(--pref-bg);color:var(--pref-ink);font:inherit;cursor:pointer;}
 
 .uecf-verse-action-dialog p {line-height:1.7;max-height:32vh;overflow:auto;color:var(--pref-ink);}
+.reader-title h2{font-size:1.35rem;line-height:1.35;margin:.2rem 0;color:var(--pref-ink)}
 .uecf-verse-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .uecf-verse-actions button{margin:0}
 .uecf-note-label{display:grid;gap:6px;grid-column:1/-1;font-weight:650}
@@ -690,6 +691,8 @@ def add_chapter_page(path, html):
     if not book or chapter < 1 or chapter > book["chapters"]:
         raise SystemExit("Invalid chapter page path " + rel)
     html = add_common_assets(html)
+    # Keep a single semantic H1 per chapter page; the book name is the main title.
+    html, _ = re.subn(r'<h1([^>]*data-chapter-label[^>]*)>([\\s\\S]*?)</h1>', r'<h2\\1>\\2</h2>', html, count=1)
     if "data-reader-book=" not in html:
         html = re.sub(
             r'<body([^>]*)>',
