@@ -29,8 +29,8 @@ PROMO = """
       <p class="avnish-creator-promo__note">यह वेबसाइट प्रकाशक का promotional link है। वीडियो Instagram पर host होता है और उसकी availability Instagram की privacy settings पर निर्भर करती है।</p>
     </div>
     <div class="avnish-creator-promo__media">
-      <iframe class="avnish-creator-promo__frame" title="Avnish Ahirwar का Instagram Reel" src="https://www.instagram.com/reel/DhmUblMsEfn/embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
-      <a class="avnish-creator-promo__watch" href="https://www.instagram.com/reel/DhmUblMsEfn/" target="_blank" rel="noopener noreferrer">Instagram पर Reel देखें ↗</a>
+      <iframe class="avnish-creator-promo__frame" title="Avnish Ahirwar का Instagram Reel" src="https://www.instagram.com/reel/DhmvKLkseB9/embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+      <a class="avnish-creator-promo__watch" href="https://www.instagram.com/reel/DhmvKLkseB9/" target="_blank" rel="noopener noreferrer">Instagram पर Reel देखें ↗</a>
     </div>
   </div>
 </section>
